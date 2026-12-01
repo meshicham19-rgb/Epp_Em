@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Énergie potentielle et énergie mécanique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: cours de lycée vivant, précis, sans bavardage.
+IDEA: un banc de mécanique — piste, bille, règle d'altitude et plan de référence que l'on déplace.
+PICTURE: une scène 3D tournable avec barres d'énergie qui vivent pendant le mouvement.
+COLOUR and TYPE: scène sarcelle profonde ; Ec corail, Epp bleu, Em encre, Q orange. Archivo + Inter.
+LAYOUT: en-tête auteur, scène + commandes, puis le cours en bandes avec boutons Révéler.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a1d);--ink:light-dark(#14211f,#e7efed);--mute:light-dark(#55635f,#9fb0ab);
+--line:light-dark(#dfe6e4,#25363a);--card:light-dark(#f3f7f6,#152427);
+--stage:#0c3a40;--stage2:#082a2f;
+--ec:#ef4b33;--ep:#2f74ff;--em:light-dark(#14211f,#f2f6f5);--q:#f39c12;--ok:#13a36b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(30px,4.6vw,50px);font-weight:800}
+h2{font-size:clamp(24px,3vw,34px);font-weight:800}
+h3{font-size:19px;font-weight:700;margin-top:1.4em}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+p{max-width:72ch}
+sub{font-size:.72em}
+.vec{position:relative;display:inline-block}.vec::after{content:"→";position:absolute;left:0;right:0;top:-.78em;text-align:center;font-size:.72em;line-height:1}
+/* header */
+.top{background:var(--stage2);color:#e9f4f2}
+.top .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.author b{font-family:Archivo;font-size:18px;display:block}
+.author span{font-size:13.5px;color:#9cc7c0}
+.lvl{font-size:13.5px;color:#9cc7c0}
+.hero{background:var(--stage);color:#eef8f6;padding-bottom:28px}
+.hero p{color:#b9d9d3}
+/* stage */
+.lab{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 30% 10%,#15545c,#06242a);min-height:420px;touch-action:none;cursor:grab}
+.view canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:#a9d0c9;pointer-events:none}
+.badge{position:absolute;right:12px;top:12px;background:#ffffffee;color:#13211f;border-radius:8px;padding:6px 10px;font-weight:600;font-size:14px;display:none}
+.panel{background:#0a3036;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.modes{display:flex;flex-wrap:wrap;gap:6px}
+.modes button,.btn{font:600 14px Inter;border:1px solid #2c6870;background:transparent;color:#e3f3f0;border-radius:9px;padding:0 12px;min-height:40px;cursor:pointer}
+.modes button[aria-pressed=true]{background:#e9f7f4;color:#0b3036;border-color:#e9f7f4}
+.btn.go{background:var(--ec);border-color:var(--ec);color:#fff}
+.btn:focus-visible,.modes button:focus-visible,.rv:focus-visible,.qcm button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.sl{display:grid;grid-template-columns:7.2em minmax(0,1fr) 5.2em;align-items:center;gap:8px;font-size:14px}
+.sl output{text-align:right;font-family:'JetBrains Mono';font-size:13px;white-space:nowrap}
+.sl[hidden]{display:none}
+input[type=range]{width:100%;accent-color:#ffd166;height:28px}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 5.4em;align-items:center;gap:8px;font-size:13.5px}
+.bar .tr{position:relative;height:16px;background:#ffffff14;border-radius:4px}
+.bar .tr::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#ffffff66}
+.bar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.bar output{font-family:'JetBrains Mono';font-size:12.5px;text-align:right;white-space:nowrap}
+.chart{position:relative;height:150px;background:#06262b;border-radius:10px}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:#bcdcd6}
+.leg span::before{content:"";display:inline-block;width:14px;height:3px;margin-right:5px;vertical-align:middle;background:var(--c)}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:12.5px}
+.read div{background:#ffffff0d;border-radius:8px;padding:6px 8px}
+.read b{display:block;font-family:'JetBrains Mono';font-size:14px;font-weight:500;white-space:nowrap}
+.presets{font-size:13px;color:#a9d0c9}
+/* course */
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);white-space:nowrap;background:var(--bg)}
+nav.scroll a{color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:8px;background:var(--card)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.eq{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 18px;font-size:19px;font-family:'Times New Roman',serif;margin:6px 0}
+.eq.big{font-size:23px;border-color:var(--ep)}
+.key{border-left:4px solid var(--ep);padding:10px 16px;background:var(--card);border-radius:0 10px 10px 0;margin:14px 0}
+.warn{border-left-color:var(--q)}
+.rv{font:600 14px Inter;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:0 14px;min-height:38px;cursor:pointer;margin:6px 0}
+.rv[aria-expanded=true]{background:var(--ok);color:#fff}
+.ans{display:none;border:1px dashed var(--ok);border-radius:10px;padding:10px 16px;margin:6px 0 14px;background:light-dark(#effaf5,#0f2a22)}
+.ans.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ans.on{animation:none}}
+.alt{background:var(--card)}
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--card)}
+.qcm{display:grid;gap:16px}
+.qcm .q{background:var(--card);border-radius:12px;padding:14px 16px}
+.qcm .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.qcm button{font:500 15px Inter;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:0 14px;min-height:44px;cursor:pointer}
+.qcm button.good{background:var(--ok);color:#fff;border-color:var(--ok)}
+.qcm button.bad{background:var(--ec);color:#fff;border-color:var(--ec)}
+.qcm .fb{font-size:14px;color:var(--mute);margin-top:6px;min-height:1.2em}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.sum div{border:1px solid var(--line);border-radius:12px;padding:14px}
+.tg{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.tg label{display:flex;align-items:center;gap:6px;min-height:32px;cursor:pointer}.tg input{width:18px;height:18px;accent-color:#ffd166}
+.ed{position:relative;height:120px;background:#06262b;border-radius:10px;touch-action:none;cursor:ns-resize}.ed canvas{position:absolute;inset:0;width:100%;height:100%}
+.edh{font-size:13px;color:#bcdcd6;margin-bottom:4px}.btn.sm{min-height:34px;font-size:13px}
+.defi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.defi input{font:16px Inter;width:8em;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.defi .go2{font:600 14px Inter;min-height:44px;padding:0 14px;border-radius:9px;border:0;background:var(--ec);color:#fff;cursor:pointer}
+.defi .alt2{font:600 14px Inter;min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.dfb{font-weight:600;margin-top:8px;min-height:1.4em}
+footer{background:var(--stage2);color:#cfe6e2;font-size:14px}
+footer b{color:#fff}
+.chip{display:inline-block;font-size:12.5px;padding:2px 8px;border-radius:6px;background:var(--card);border:1px solid var(--line);margin-left:6px;vertical-align:middle}
+.sim-link{font:600 13.5px Inter;background:transparent;color:var(--ep);border:1px solid var(--ep);border-radius:8px;min-height:38px;padding:0 12px;cursor:pointer}
+@media(max-width:600px){table{font-size:12.5px}.read{grid-template-columns:repeat(2,minmax(0,1fr))}.sl{grid-template-columns:6.2em minmax(0,1fr) 4.8em}}
+</style>
+</head>
+<body>
+<header class="band top" style="padding-block:14px">
+ <div class="wrap">
+  <div class="author"><b>Pr Hicham MESBAH</b><span>Docteur en Électronique, traitement du signal et contrôle non destructif</span></div>
+  <div class="lvl">1<sup>re</sup> année Bac · Physique · Mécanique</div>
+ </div>
+</header>
+
+<section class="band hero" id="labo">
+ <div class="wrap">
+  <h1>Travail, énergie potentielle de pesanteur et énergie mécanique</h1>
+  <p>Fais tourner la scène, déplace le plan de référence, ajoute du frottement : regarde comment E<sub>c</sub>, E<sub>pp</sub> et E<sub>m</sub> s'échangent pendant le mouvement.</p>
+  <div class="lab">
+   <div class="view" id="view"><canvas id="cv"></canvas><div class="badge" id="badge"></div><div class="hint">Glisser pour tourner · molette / pincer pour zoomer</div></div>
+   <div class="panel">
+    <div class="modes" role="group" aria-label="Situation">
+     <button data-m="chute" aria-pressed="true">Chute libre</button>
+     <button data-m="incline" aria-pressed="false">Plan incliné</button>
+     <button data-m="remontee" aria-pressed="false">Remontée</button>
+     <button data-m="cercle" aria-pressed="false">Demi-cercle</button>
+     <button data-m="pendule" aria-pressed="false">Pendule</button>
+     <button data-m="coaster" aria-pressed="false">Montagnes russes</button>
+    </div>
+    <div id="edBox" hidden><div class="edh">Dessine ta piste : fais glisser les points vers le haut ou le bas</div><div class="ed" id="edv"><canvas id="ed"></canvas></div>
+     <div class="row" style="margin-top:6px"><button class="btn sm" data-tr="bosses">Bosses</button><button class="btn sm" data-tr="vallee">Vallée</button><button class="btn sm" data-tr="saut">Tremplin</button></div></div>
+    <div class="tg"><label><input type="checkbox" id="tCeil" checked> Plafond d'énergie</label><label><input type="checkbox" id="tTrail" checked> Traînée colorée</label></div>
+    <label class="sl"><span>Masse m</span><input type="range" id="m" min="0.1" max="3" step="0.1" value="1"><output id="mo"></output></label>
+    <label class="sl" id="hRow"><span>Hauteur h</span><input type="range" id="h" min="0.5" max="6" step="0.1" value="3"><output id="ho"></output></label>
+    <label class="sl" id="aRow"><span id="aLab">Angle α</span><input type="range" id="a" min="10" max="60" step="1" value="30"><output id="ao"></output></label>
+    <label class="sl"><span>Vitesse v<sub>A</sub></span><input type="range" id="v" min="0" max="12" step="0.01" value="0"><output id="vo"></output></label>
+    <label class="sl"><span>Frottement f</span><input type="range" id="f" min="0" max="5" step="0.1" value="0"><output id="fo"></output></label>
+    <label class="sl"><span>Référence z<sub>0</sub></span><input type="range" id="z" min="-2" max="4" step="0.1" value="0"><output id="zo"></output></label>
+    <div class="row"><button class="btn go" id="play">Lancer</button><button class="btn" id="reset">Réinitialiser</button><button class="btn" id="slow" aria-pressed="false">Ralenti</button></div>
+    <div class="bars">
+     <div class="bar"><span>E<sub>c</sub></span><div class="tr"><i id="bEc" style="background:var(--ec)"></i></div><output id="oEc"></output></div>
+     <div class="bar"><span>E<sub>pp</sub></span><div class="tr"><i id="bEp" style="background:var(--ep)"></i></div><output id="oEp"></output></div>
+     <div class="bar"><span>E<sub>m</sub></span><div class="tr"><i id="bEm" style="background:#f2f6f5"></i></div><output id="oEm"></output></div>
+     <div class="bar"><span>Q</span><div class="tr"><i id="bQ" style="background:var(--q)"></i></div><output id="oQ"></output></div>
+    </div>
+    <div class="chart"><canvas id="ch"></canvas></div>
+    <div class="leg"><span style="--c:var(--ec)">E<sub>c</sub></span><span style="--c:var(--ep)">E<sub>pp</sub></span><span style="--c:#f2f6f5">E<sub>m</sub></span><span style="--c:var(--q)">Q (chaleur)</span></div>
+    <div class="read">
+     <div>z − z<sub>0</sub><b id="rz"></b></div><div>v<b id="rv"></b></div><div>W(<span class="vec">P</span>)<b id="rw"></b></div>
+     <div>ΔE<sub>pp</sub><b id="rdp"></b></div><div>ΔE<sub>m</sub><b id="rdm"></b></div><div>t<b id="rt"></b></div>
+    </div>
+    <div class="presets">g = 9,8 N/kg · Les exercices plus bas ont un bouton « Voir dans la simulation ».</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#activite">Activité</a><a href="#epp">I. Énergie potentielle</a><a href="#variation">Variation de E<sub>pp</sub></a><a href="#em">II. Énergie mécanique</a><a href="#autoporteur">Autoporteur</a><a href="#frottement">Frottement</a><a href="#exos">Exercices</a><a href="#voir">Voir l'énergie</a><a href="#defi">Défi</a><a href="#qcm">QCM</a><a href="#essentiel">L'essentiel</a>
+</nav>
+
+<section class="band" id="activite"><div class="wrap two">
+ <div>
+  <h2>Activité : la vitre qui casse</h2>
+  <p>On lâche un corps (S) de masse m, sans vitesse initiale, d'un point A situé à la hauteur h du sol. Arrivé en B, il tombe sur une vitre. Pour une hauteur suffisante, la vitre casse.</p>
+  <p><b>1.</b> Quelle forme d'énergie a cassé la vitre ?</p>
+  <button class="rv">Révéler</button><div class="ans">En B, le corps a une vitesse v<sub>B</sub> : c'est son <b>énergie cinétique</b> E<sub>c</sub>(B) = ½ m v<sub>B</sub><sup>2</sup> qui casse la vitre.</div>
+  <p><b>2.</b> D'où vient cette énergie ? Comment la nommer ?</p>
+  <button class="rv">Révéler</button><div class="ans">Si h est trop petite, la vitre ne casse pas : en A, le corps possède une énergie qui dépend de son <b>altitude</b> et de la <b>pesanteur g</b>. On l'appelle <b>énergie potentielle de pesanteur</b>, notée E<sub>pp</sub>. Pendant la chute, elle se transforme en énergie cinétique.</div>
+  <p><button class="sim-link" data-go="chute">Voir dans la simulation</button> (augmente h jusqu'à casser la vitre)</p>
+ </div>
+ <figure><svg viewBox="0 0 300 260" role="img" aria-label="Corps lâché de A au-dessus d'une vitre en B">
+  <line x1="40" y1="20" x2="40" y2="240" stroke="currentColor"/><text x="30" y="16" font-size="13" fill="currentColor">z</text>
+  <path d="M36 28 L40 20 L44 28" fill="none" stroke="currentColor"/>
+  <line x1="36" y1="60" x2="160" y2="60" stroke="currentColor" stroke-dasharray="4 4" opacity=".5"/><text x="8" y="64" font-size="13" fill="currentColor">z<tspan font-size="9" dy="3">A</tspan></text>
+  <circle cx="160" cy="60" r="13" fill="#ef4b33"/><text x="180" y="58" font-size="14" fill="currentColor">A</text>
+  <line x1="160" y1="74" x2="160" y2="120" stroke="#2f74ff" stroke-width="3"/><path d="M154 112 L160 124 L166 112" fill="#2f74ff"/><text x="168" y="110" font-size="13" fill="#2f74ff">P</text>
+  <line x1="160" y1="128" x2="160" y2="198" stroke="currentColor" stroke-dasharray="3 5" opacity=".6"/>
+  <rect x="105" y="200" width="110" height="7" fill="#7fd3e6" stroke="#3aa6bf"/><text x="225" y="208" font-size="13" fill="currentColor">vitre (B)</text>
+  <line x1="36" y1="203" x2="105" y2="203" stroke="currentColor" stroke-dasharray="4 4" opacity=".5"/><text x="8" y="207" font-size="13" fill="currentColor">z<tspan font-size="9" dy="3">B</tspan></text>
+  <path d="M90 60 L90 200" stroke="currentColor" marker-end="url(#ar)"/><text x="72" y="134" font-size="14" fill="currentColor">h</text>
+  <line x1="20" y1="240" x2="290" y2="240" stroke="currentColor"/>
+ </svg><figcaption>Chute libre : seul le poids agit.</figcaption></figure>
+</div></section>
+
+<section class="band alt" id="epp"><div class="wrap">
+ <h2>I. Énergie potentielle de pesanteur</h2>
+ <div class="two"><div>
+ <h3>1. Définition</h3>
+ <p>L'énergie potentielle de pesanteur d'un solide est l'énergie qu'il possède du fait de sa <b>position par rapport à la Terre</b>. Exemple : l'eau retenue par un barrage possède de l'énergie potentielle, utilisée pour produire de l'électricité.</p>
+ <h3>2. Expression</h3>
+ <p>Dans un repère (O, <span class="vec">k</span>) dont l'axe Oz est <b>orienté vers le haut</b> :</p>
+ <div class="eq big">E<sub>pp</sub> = m · g · z + C</div>
+ <p>m : masse (kg) · g : intensité de la pesanteur (N/kg) · z : altitude du centre de gravité (m) · E<sub>pp</sub> en joules (J). C est une constante fixée par l'<b>état de référence</b>.</p>
+ <h3>3. État de référence</h3>
+ <p>C'est un état choisi arbitrairement pour lequel E<sub>pp</sub> = 0. Si on le choisit à l'altitude z<sub>0</sub> :</p>
+ <p>m·g·z<sub>0</sub> + C = 0 &nbsp;⇒&nbsp; C = −m·g·z<sub>0</sub></p>
+ <div class="eq big">E<sub>pp</sub> = m · g · (z − z<sub>0</sub>)</div>
+ <p>Si z<sub>0</sub> = 0 : E<sub>pp</sub> = m·g·z.</p>
+ </div><div>
+ <div class="key"><b>Remarques</b><br>• z &gt; z<sub>0</sub> ⇒ E<sub>pp</sub> &gt; 0 ; z &lt; z<sub>0</sub> ⇒ E<sub>pp</sub> &lt; 0 ; z = z<sub>0</sub> ⇒ E<sub>pp</sub> = 0.<br>• E<sub>pp</sub> est une grandeur <b>algébrique</b> ; E<sub>c</sub> est toujours positive.<br>• E<sub>pp</sub> ne change pas lors d'un déplacement horizontal.<br>• E<sub>pp</sub> augmente avec l'altitude.</div>
+ <div class="key warn"><b>Attention :</b> si l'axe Oz est orienté <b>vers le bas</b>, l'expression devient E<sub>pp</sub> = −m·g·(z − z<sub>0</sub>).</div>
+ <p><button class="sim-link" data-go="chute">Déplacer z<sub>0</sub> dans la simulation</button></p>
+ </div></div>
+
+ <h3>Exemple d'application</h3>
+ <div class="two"><div>
+ <p>Un corps ponctuel de masse m = 2 g est posé sur une table de hauteur h = 0,8 m (axe Oz vers le haut, origine au sol, g = 10 N/kg). Calculer E<sub>pp</sub> dans chaque cas :</p>
+ <p>a) référence z<sub>0</sub> = 0 <button class="rv">Révéler</button></p><div class="ans">E<sub>pp</sub> = m·g·z = 2×10<sup>−3</sup> × 10 × 0,8 = <b>1,6×10<sup>−2</sup> J</b></div>
+ <p>b) référence z<sub>0</sub> = 0,8 m <button class="rv">Révéler</button></p><div class="ans">E<sub>pp</sub> = m·g·(0,8 − 0,8) = <b>0 J</b> (le corps est à l'état de référence)</div>
+ <p>c) référence z<sub>0</sub> = −0,1 m <button class="rv">Révéler</button></p><div class="ans">E<sub>pp</sub> = 2×10<sup>−3</sup> × 10 × (0,8 + 0,1) = <b>1,8×10<sup>−2</sup> J</b></div>
+ <p>d) référence z<sub>0</sub> = 1 m <button class="rv">Révéler</button></p><div class="ans">E<sub>pp</sub> = 2×10<sup>−3</sup> × 10 × (0,8 − 1) = <b>−4×10<sup>−3</sup> J</b> (négative : le corps est sous la référence)</div>
+ </div>
+ <figure><svg viewBox="0 0 300 220" role="img" aria-label="Corps sur une table de 0,8 m">
+  <line x1="40" y1="200" x2="290" y2="200" stroke="currentColor"/>
+  <line x1="40" y1="210" x2="40" y2="20" stroke="currentColor"/><path d="M36 28 L40 20 L44 28" fill="none" stroke="currentColor"/><text x="48" y="24" font-size="13" fill="currentColor">z</text>
+  <rect x="110" y="80" width="140" height="10" fill="#9a7b56"/><rect x="120" y="90" width="8" height="110" fill="#9a7b56"/><rect x="232" y="90" width="8" height="110" fill="#9a7b56"/>
+  <circle cx="180" cy="73" r="7" fill="#ef4b33"/>
+  <g font-size="12" fill="currentColor"><text x="4" y="204">0</text><text x="4" y="84">0,8</text><text x="4" y="54">1</text><text x="0" y="218">−0,1</text></g>
+  <line x1="36" y1="80" x2="110" y2="80" stroke="currentColor" stroke-dasharray="3 4" opacity=".5"/>
+  <line x1="36" y1="50" x2="280" y2="50" stroke="#2f74ff" stroke-dasharray="5 4"/>
+  <line x1="36" y1="215" x2="280" y2="215" stroke="#2f74ff" stroke-dasharray="5 4"/>
+ </svg><figcaption>Les traits bleus montrent deux autres choix de référence.</figcaption></figure>
+ </div>
+</div></section>
+
+<section class="band" id="variation"><div class="wrap two">
+ <div>
+ <h2>Variation de l'énergie potentielle</h2>
+ <p>Quand le solide passe d'un point A (altitude z<sub>A</sub>) à un point B (altitude z<sub>B</sub>) :</p>
+ <div class="eq">ΔE<sub>pp</sub> = E<sub>pp</sub>(B) − E<sub>pp</sub>(A) = m·g·(z<sub>B</sub> − z<sub>A</sub>)</div>
+ <p>Or le travail du poids entre A et B vaut W<sub>A→B</sub>(<span class="vec">P</span>) = m·g·(z<sub>A</sub> − z<sub>B</sub>). D'où :</p>
+ <div class="eq big">ΔE<sub>pp</sub> = − W<sub>A→B</sub>(<span class="vec">P</span>)</div>
+ <p>La variation de l'énergie potentielle de pesanteur entre deux points est égale à l'opposé du travail du poids entre ces deux points.</p>
+ </div>
+ <div>
+ <div class="key"><b>Question :</b> ΔE<sub>pp</sub> dépend-elle du choix de l'état de référence ?</div>
+ <button class="rv">Révéler</button><div class="ans"><b>Non.</b> La constante C disparaît dans la différence : ΔE<sub>pp</sub> = (m·g·z<sub>B</sub> + C) − (m·g·z<sub>A</sub> + C) = m·g·(z<sub>B</sub> − z<sub>A</sub>). Vérifie-le : dans la simulation, déplace z<sub>0</sub> pendant la chute ; E<sub>pp</sub> change, mais la case ΔE<sub>pp</sub> reste égale à −W(<span class="vec">P</span>).</div>
+ <div class="key warn"><b>Montée :</b> z<sub>B</sub> &gt; z<sub>A</sub> ⇒ W(<span class="vec">P</span>) &lt; 0 (travail résistant) et E<sub>pp</sub> augmente.<br><b>Descente :</b> W(<span class="vec">P</span>) &gt; 0 (travail moteur) et E<sub>pp</sub> diminue.</div>
+ </div>
+</div></section>
+
+<section class="band alt" id="em"><div class="wrap">
+ <h2>II. Énergie mécanique</h2>
+ <div class="two"><div>
+ <h3>1. Définition</h3>
+ <p>L'énergie mécanique d'un solide, à chaque instant, est la somme de son énergie cinétique et de son énergie potentielle de pesanteur :</p>
+ <div class="eq big">E<sub>m</sub> = E<sub>c</sub> + E<sub>pp</sub> = ½·m·v<sup>2</sup> + m·g·z + C</div>
+ <h3>2. Conservation en chute libre</h3>
+ <p>Le solide n'est soumis qu'à son poids. Montrer que E<sub>m</sub>(A) = E<sub>m</sub>(B).</p>
+ <button class="rv">Révéler la démonstration</button>
+ <div class="ans">Théorème de l'énergie cinétique : ΔE<sub>c</sub> = W<sub>A→B</sub>(<span class="vec">P</span>).<br>Or ΔE<sub>pp</sub> = −W<sub>A→B</sub>(<span class="vec">P</span>), donc ΔE<sub>c</sub> = −ΔE<sub>pp</sub> :<br>E<sub>c</sub>(B) − E<sub>c</sub>(A) = E<sub>pp</sub>(A) − E<sub>pp</sub>(B) ⇒ E<sub>c</sub>(B) + E<sub>pp</sub>(B) = E<sub>c</sub>(A) + E<sub>pp</sub>(A)<br>⇒ <b>E<sub>m</sub>(B) = E<sub>m</sub>(A)</b> : l'énergie mécanique se conserve.</div>
+ <div class="key">Le poids est une <b>force conservative</b> : son travail transforme E<sub>pp</sub> en E<sub>c</sub> (ou l'inverse) sans changer E<sub>m</sub>.</div>
+ </div><div>
+ <h3>3. Glissement sans frottement sur un plan incliné</h3>
+ <p>Le solide est soumis à son poids <span class="vec">P</span> et à la réaction <span class="vec">R</span> du plan, perpendiculaire au déplacement. Que devient E<sub>m</sub> ?</p>
+ <button class="rv">Révéler</button>
+ <div class="ans">ΔE<sub>c</sub> = W(<span class="vec">P</span>) + W(<span class="vec">R</span>) avec W(<span class="vec">R</span>) = 0 car <span class="vec">R</span> ⊥ <span class="vec">AB</span>.<br>Donc ΔE<sub>c</sub> = −ΔE<sub>pp</sub> et <b>E<sub>m</sub> se conserve</b>.</div>
+ <div class="key"><b>Conclusion générale :</b> lorsque le travail des forces non conservatives est nul, l'énergie mécanique du système se conserve.</div>
+ <p><button class="sim-link" data-go="incline">Tester avec f = 0 dans la simulation</button></p>
+ </div></div>
+</div></section>
+
+<section class="band" id="autoporteur"><div class="wrap">
+ <h2>Activité expérimentale : l'autoporteur</h2>
+ <p>Un autoporteur de masse m = 732 g est lâché sans vitesse initiale sur une table à coussin d'air inclinée de α = 10°. Les positions du centre d'inertie sont enregistrées toutes les τ = 60 ms (g = 9,8 N/kg). On prend l'état de référence au point M<sub>8</sub>.</p>
+ <div class="scroll"><table>
+  <thead><tr><th>Position</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th><th>M5</th><th>M6</th><th>M7</th><th>M8</th></tr></thead>
+  <tbody>
+  <tr><td>t (ms)</td><td>0</td><td>60</td><td>120</td><td>180</td><td>240</td><td>300</td><td>360</td><td>420</td></tr>
+  <tr><td>d = M<sub>i−1</sub>M<sub>i+1</sub> (cm)</td><td>—</td><td>1,30</td><td>2,30</td><td>3,50</td><td>4,60</td><td>5,90</td><td>7,10</td><td>—</td></tr>
+  <tr><td>D = M<sub>i</sub>M<sub>8</sub> (10<sup>−1</sup> m)</td><td>1,45</td><td>1,40</td><td>1,32</td><td>1,17</td><td>0,97</td><td>0,71</td><td>0,38</td><td>0</td></tr>
+  <tr><td>E<sub>c</sub> (mJ)</td><td>—</td><td>4,295</td><td>13,445</td><td>31,135</td><td>53,782</td><td>88,475</td><td>128,125</td><td>—</td></tr>
+  <tr><td>E<sub>pp</sub> (mJ)</td><td>—</td><td>174,395</td><td>164,430</td><td>145,745</td><td>120,831</td><td>88,443</td><td>47,336</td><td>—</td></tr>
+  <tr><td>E<sub>m</sub> (mJ)</td><td>—</td><td>178,690</td><td>177,875</td><td>176,880</td><td>174,613</td><td>176,918</td><td>175,461</td><td>—</td></tr>
+  </tbody></table></div>
+ <div class="two" style="margin-top:14px"><div>
+ <p><b>1.</b> Calculer la vitesse v<sub>3</sub> et l'énergie cinétique E<sub>c</sub> en M<sub>3</sub>.</p>
+ <button class="rv">Révéler</button><div class="ans">v<sub>3</sub> = M<sub>2</sub>M<sub>4</sub> / 2τ = 0,023 / 0,12 ≈ 0,192 m/s<br>E<sub>c3</sub> = ½ × 0,732 × 0,192<sup>2</sup> ≈ <b>13,4 mJ</b></div>
+ <p><b>2.</b> Calculer E<sub>pp</sub> en M<sub>3</sub> (référence en M<sub>8</sub>).</p>
+ <button class="rv">Révéler</button><div class="ans">L'altitude de M<sub>3</sub> au-dessus de M<sub>8</sub> est z = D·sin α = 0,132 × sin 10° ≈ 0,0229 m.<br>E<sub>pp3</sub> = m·g·z = 0,732 × 9,8 × 0,0229 ≈ <b>164,4 mJ</b></div>
+ <p><b>3.</b> Que peut-on conclure de la dernière ligne ?</p>
+ <button class="rv">Révéler</button><div class="ans">E<sub>m</sub> ≈ 176 mJ reste pratiquement constante (écarts &lt; 3 %, dus aux mesures) : sans frottement, <b>l'énergie mécanique se conserve</b>. E<sub>c</sub> augmente pendant que E<sub>pp</sub> diminue d'autant.</div>
+ </div>
+ <figure><svg viewBox="0 0 320 220" id="apFig" role="img" aria-label="Graphe de Ec, Epp et Em de l'autoporteur en fonction du temps"></svg><figcaption>E<sub>c</sub>, E<sub>pp</sub> et E<sub>m</sub> en fonction du temps (valeurs du tableau).</figcaption></figure>
+ </div>
+</div></section>
+
+<section class="band alt" id="frottement"><div class="wrap two">
+ <div>
+ <h2>Non-conservation : le frottement</h2>
+ <p>Un solide glisse <b>avec frottement</b> sur un plan incliné de A vers B. La réaction s'écrit <span class="vec">R</span> = <span class="vec">R<sub>N</sub></span> + <span class="vec">f</span>.</p>
+ <button class="rv">Révéler la démonstration</button>
+ <div class="ans">ΔE<sub>m</sub> = ΔE<sub>c</sub> + ΔE<sub>pp</sub>, avec ΔE<sub>c</sub> = W(<span class="vec">P</span>) + W(<span class="vec">R</span>) et ΔE<sub>pp</sub> = −W(<span class="vec">P</span>).<br>Donc ΔE<sub>m</sub> = W(<span class="vec">R</span>) = W(<span class="vec">R<sub>N</sub></span>) + W(<span class="vec">f</span>).<br>W(<span class="vec">R<sub>N</sub></span>) = 0 (perpendiculaire) et W(<span class="vec">f</span>) = −f·AB.</div>
+ <div class="eq big">ΔE<sub>m</sub> = W<sub>A→B</sub>(<span class="vec">f</span>) = −f·AB = −Q &lt; 0</div>
+ <p>Les forces de frottement ne sont pas conservatives : une partie de l'énergie mécanique est transformée en <b>chaleur Q</b>.</p>
+ <p><button class="sim-link" data-go="incline-f">Voir avec f = 2 N dans la simulation</button></p>
+ </div>
+ <div>
+ <h3>Application</h3>
+ <p>Un solide (S) de masse m = 0,4 kg descend un plan incliné AB de longueur L = 1,2 m, incliné de α = 30°, <b>avec frottement</b>. Il passe en A à v<sub>A</sub> = 2 m/s et en B à v<sub>B</sub> = 1 m/s. (g = 10 N/kg)</p>
+ <p><b>1.</b> Calculer ΔE<sub>c</sub> et ΔE<sub>pp</sub>. <button class="rv">Révéler</button></p>
+ <div class="ans">ΔE<sub>c</sub> = ½·m·(v<sub>B</sub><sup>2</sup> − v<sub>A</sub><sup>2</sup>) = ½ × 0,4 × (1 − 4) = <b>−0,6 J</b><br>ΔE<sub>pp</sub> = −m·g·L·sin α = −0,4 × 10 × 1,2 × 0,5 = <b>−2,4 J</b></div>
+ <p><b>2.</b> En déduire ΔE<sub>m</sub>. <button class="rv">Révéler</button></p>
+ <div class="ans">ΔE<sub>m</sub> = ΔE<sub>c</sub> + ΔE<sub>pp</sub> = −0,6 − 2,4 = <b>−3,0 J</b> : l'énergie mécanique diminue.</div>
+ <p><b>3.</b> Calculer l'intensité f de la force de frottement et la chaleur Q. <button class="rv">Révéler</button></p>
+ <div class="ans">ΔE<sub>m</sub> = −f·L ⇒ f = 3,0 / 1,2 = <b>2,5 N</b> ; Q = −ΔE<sub>m</sub> = <b>3,0 J</b></div>
+ </div>
+</div></section>
+
+<section class="band" id="exos"><div class="wrap two">
+ <div>
+ <h2>Exercices</h2>
+ <h3>Exercice 1 <span class="chip">remontée</span></h3>
+ <p>Un objet S de masse m = 2,00 kg glisse sans frottement sur une piste horizontale (HA), puis aborde en A une piste (AB) inclinée de α = 20°. Sa vitesse en A est v<sub>A</sub> = 8,00 m/s. Déterminer la distance L parcourue sur AB avant l'arrêt (g = 9,8 N/kg).</p>
+ <button class="rv">Révéler la correction</button>
+ <div class="ans">Sans frottement, E<sub>m</sub> se conserve entre A (z<sub>A</sub> = 0, référence) et le point d'arrêt C (v<sub>C</sub> = 0, z<sub>C</sub> = L·sin α) :<br>½·m·v<sub>A</sub><sup>2</sup> = m·g·L·sin α ⇒ L = v<sub>A</sub><sup>2</sup> / (2·g·sin α)<br>L = 64 / (2 × 9,8 × sin 20°) ≈ <b>9,55 m</b> (indépendant de m).</div>
+ <p><button class="sim-link" data-go="exo1">Voir dans la simulation</button></p>
+ </div>
+ <div>
+ <h3>Exercice 2 <span class="chip">demi-cercle</span></h3>
+ <p>Un solide ponctuel de masse m = 0,5 kg est lancé de A sur une piste horizontale AB = 1 m prolongée par un demi-cercle vertical de rayon R = 1 m, jusqu'au point le plus haut C (g = 9,81 N/kg).</p>
+ <p><b>1.</b> Sans frottement, calculer la vitesse minimale v<sub>min</sub> en A pour atteindre C.</p>
+ <button class="rv">Révéler</button>
+ <div class="ans">Conservation de E<sub>m</sub> entre A (z = 0) et C (z = 2R), avec v<sub>C</sub> = 0 au minimum :<br>½·m·v<sub>min</sub><sup>2</sup> = m·g·2R ⇒ v<sub>min</sub> = √(4gR) = √(39,24) ≈ <b>6,26 m/s</b></div>
+ <p><b>2.</b> Même question si les frottements équivalent à une force constante f = 1 N.</p>
+ <button class="rv">Révéler</button>
+ <div class="ans">Chemin parcouru : AB + πR = 1 + π ≈ 4,14 m. ΔE<sub>m</sub> = −f·(AB + πR) :<br>½·m·v<sub>min</sub><sup>2</sup> = m·g·2R + f·(AB + πR) = 9,81 + 4,14 = 13,95 J<br>v<sub>min</sub> = √(2 × 13,95 / 0,5) ≈ <b>7,47 m/s</b></div>
+ <p><button class="sim-link" data-go="exo2a">Simulation (sans f)</button> <button class="sim-link" data-go="exo2b">Simulation (f = 1 N)</button></p>
+ </div>
+</div></section>
+
+<section class="band alt" id="voir"><div class="wrap two">
+ <div>
+ <h2>Voir l'énergie dans la scène 3D</h2>
+ <h3>1. Le plafond d'énergie</h3>
+ <p>Dans la simulation, le <b>plan doré</b> est placé à l'altitude z<sub>max</sub> = z<sub>0</sub> + E<sub>m</sub> / (m·g). C'est la hauteur où toute l'énergie mécanique serait sous forme potentielle.</p>
+ <p><b>a)</b> Pourquoi la bille ne peut-elle jamais dépasser ce plafond ?</p>
+ <button class="rv">Révéler</button><div class="ans">E<sub>c</sub> = ½·m·v<sup>2</sup> ≥ 0, donc E<sub>pp</sub> = E<sub>m</sub> − E<sub>c</sub> ≤ E<sub>m</sub>, soit m·g·(z − z<sub>0</sub>) ≤ E<sub>m</sub> ⇒ <b>z ≤ z<sub>0</sub> + E<sub>m</sub>/(m·g)</b>. La bille touche le plafond seulement si sa vitesse s'annule.</div>
+ <p><b>b)</b> Le plafond dépend-il du choix de z<sub>0</sub> ? (déplace z<sub>0</sub> pour vérifier)</p>
+ <button class="rv">Révéler</button><div class="ans"><b>Non.</b> z<sub>0</sub> + E<sub>m</sub>/(m·g) = z<sub>0</sub> + [E<sub>c</sub> + m·g·(z − z<sub>0</sub>)]/(m·g) = z + E<sub>c</sub>/(m·g) : z<sub>0</sub> disparaît. E<sub>m</sub> dépend de la référence, mais pas la hauteur maximale atteinte.</div>
+ <p><b>c)</b> Ajoute du frottement : que fait le plafond ? Pourquoi ?</p>
+ <button class="rv">Révéler</button><div class="ans">Il <b>descend</b> pendant le mouvement : E<sub>m</sub> diminue de Q = f × (distance parcourue). La bille remonte de moins en moins haut.</div>
+ </div>
+ <div>
+ <h3>2. La traînée colorée</h3>
+ <p>La trace laissée par la bille passe du <b style="color:var(--ep)">bleu</b> (énergie surtout potentielle, en haut et lentement) au <b style="color:var(--ec)">rouge</b> (énergie surtout cinétique, en bas et vite).</p>
+ <p><b>d)</b> Pendule : où la vitesse est-elle maximale ? où est-elle nulle ?</p>
+ <button class="rv">Révéler</button><div class="ans">Maximale au point le plus bas B (E<sub>pp</sub> minimale) ; nulle aux deux positions extrêmes, qui sont à la même hauteur sans frottement (elles touchent le plafond d'énergie).</div>
+ <p><b>e)</b> Montagnes russes, f = 0 : la bille part de A sans vitesse. Peut-elle franchir une bosse plus haute que A ?</p>
+ <button class="rv">Révéler</button><div class="ans"><b>Non</b> : le plafond est à la hauteur de A. Il faut lui donner une vitesse v<sub>A</sub> pour remonter le plafond de v<sub>A</sub><sup>2</sup>/(2g).</div>
+ <p><button class="sim-link" data-go="pendule">Pendule</button> <button class="sim-link" data-go="coaster">Montagnes russes</button> <button class="sim-link" data-go="coaster-f">Montagnes russes avec frottement</button></p>
+ </div>
+</div></section>
+
+<section class="band" id="defi"><div class="wrap">
+ <h2>Défi : prédis, puis vérifie</h2>
+ <div class="defi">
+  <p id="dfTxt"></p>
+  <div class="row" style="align-items:center"><label for="dfIn">v<sub>A</sub> =</label><input id="dfIn" type="text" inputmode="decimal" placeholder="ex. 4,85"> m/s
+   <button class="alt2" id="dfChk">Vérifier mon calcul</button><button class="go2" id="dfGo">Lancer avec ma valeur</button><button class="alt2" id="dfNew">Nouveau défi</button></div>
+  <div class="dfb" id="dfFb"></div>
+  <button class="rv">Révéler la correction</button><div class="ans" id="dfAns"></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="qcm"><div class="wrap">
+ <h2>QCM : vérifie-toi</h2>
+ <div class="qcm" id="qcmBox"></div>
+</div></section>
+
+<section class="band" id="essentiel"><div class="wrap">
+ <h2>L'essentiel</h2>
+ <div class="sum">
+  <div><b>Énergie potentielle</b><br>E<sub>pp</sub> = m·g·(z − z<sub>0</sub>) (axe vers le haut). Dépend de la référence.</div>
+  <div><b>Variation</b><br>ΔE<sub>pp</sub> = m·g·(z<sub>B</sub> − z<sub>A</sub>) = −W<sub>A→B</sub>(<span class="vec">P</span>). Indépendante de la référence.</div>
+  <div><b>Énergie mécanique</b><br>E<sub>m</sub> = E<sub>c</sub> + E<sub>pp</sub>. Se conserve si les forces non conservatives ne travaillent pas.</div>
+  <div><b>Avec frottement</b><br>ΔE<sub>m</sub> = W(<span class="vec">f</span>) = −f·AB = −Q : l'énergie perdue devient chaleur.</div>
+ </div>
+</div></section>
+
+<footer class="band"><div class="wrap"><b>Pr Hicham MESBAH</b> — Docteur en Électronique, traitement du signal et contrôle non destructif · Cours interactif de physique, 1<sup>re</sup> année Bac.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const G=9.8;
+/* ---------- reveal ---------- */
+document.querySelectorAll('.rv').forEach(b=>{
+ let a=b.nextElementSibling; while(a&&!a.classList.contains('ans'))a=a.nextElementSibling;
+ b.setAttribute('aria-expanded','false');
+ b.addEventListener('click',()=>{const on=a.classList.toggle('on');b.setAttribute('aria-expanded',on);b.textContent=on?'Masquer':(b.dataset.t||'Révéler')});
+ b.dataset.t=b.textContent;
+});
+/* ---------- QCM ---------- */
+const Q=[
+ ['L’énergie potentielle de pesanteur d’un corps posé sur une table dépend…',['de sa vitesse','du choix de l’état de référence','de sa forme'],1,'E<sub>pp</sub> = m·g·(z − z<sub>0</sub>) dépend de z<sub>0</sub>.'],
+ ['Un corps monte de A à B. Le travail de son poids est…',['moteur (positif)','nul','résistant (négatif)'],2,'W(P) = m·g·(z<sub>A</sub> − z<sub>B</sub>) &lt; 0 car z<sub>B</sub> &gt; z<sub>A</sub>.'],
+ ['ΔE<sub>pp</sub> entre A et B est égale à…',['W(P)','−W(P)','E<sub>c</sub>(B)'],1,'ΔE<sub>pp</sub> = −W<sub>A→B</sub>(P).'],
+ ['En chute libre, l’énergie mécanique…',['augmente','diminue','reste constante'],2,'Seul le poids, force conservative, travaille.'],
+ ['Avec frottement, ΔE<sub>m</sub> est égale à…',['−f·AB','+f·AB','0'],0,'ΔE<sub>m</sub> = W(f) = −f·AB = −Q.']
+];
+$('qcmBox').innerHTML=Q.map((q,i)=>`<div class="q"><b>${i+1}.</b> ${q[0]}<div class="opts">${q[1].map((o,j)=>`<button data-q="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+$('qcmBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=Q[+b.dataset.q],ok=+b.dataset.j===q[2];
+ b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('good','bad'));b.classList.add(ok?'good':'bad');
+ $('fb'+b.dataset.q).innerHTML=(ok?'✔ Juste. ':'✘ Non. ')+q[3];});
+/* ---------- autoporteur chart ---------- */
+(function(){const t=[60,120,180,240,300,360],ec=[4.295,13.445,31.135,53.782,88.475,128.125],ep=[174.395,164.43,145.745,120.831,88.443,47.336],em=ec.map((v,i)=>v+ep[i]);
+ const X=v=>40+(v-0)/420*265,Y=v=>190-v/200*170;let s='<g stroke="currentColor" opacity=".35">';
+ for(let v=0;v<=200;v+=50)s+=`<line x1="40" x2="305" y1="${Y(v)}" y2="${Y(v)}" stroke-dasharray="2 4"/>`;s+='</g><g font-size="11" fill="currentColor">';
+ for(let v=0;v<=200;v+=50)s+=`<text x="34" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ for(let v=0;v<=420;v+=120)s+=`<text x="${X(v)}" y="206" text-anchor="middle">${v}</text>`;
+ s+='<text x="305" y="218" text-anchor="end">t (ms)</text><text x="6" y="12">mJ</text></g><line x1="40" y1="190" x2="305" y2="190" stroke="currentColor"/>';
+ const pl=(a,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${a.map((v,i)=>X(t[i])+','+Y(v)).join(' ')}"/>`+a.map((v,i)=>`<circle cx="${X(t[i])}" cy="${Y(v)}" r="3" fill="${c}"/>`).join('');
+ s+=pl(ec,'#ef4b33')+pl(ep,'#2f74ff')+pl(em,'currentColor');
+ s+=`<g font-size="12" font-weight="600"><text x="300" y="${Y(128)-8}" fill="#ef4b33" text-anchor="end">Ec</text><text x="300" y="${Y(47)+16}" fill="#2f74ff" text-anchor="end">Epp</text><text x="300" y="${Y(176)-8}" fill="currentColor" text-anchor="end">Em</text></g>`;
+ $('apFig').innerHTML=s;})();
+
+/* ---------- simulation ---------- */
+const st={mode:'chute',m:1,h:3,a:30,v0:0,f:0,z0:0,ctrl:[3.2,1.0,2.2,0.4,1.6,0.6,2.6]};
+let P=[],DS=0.01,sim,run=false,slow=false,hist=[],broken=false,reached=false,S=1;
+function line(pts,x0,y0,x1,y1){const L=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.round(L/DS));for(let i=pts.length?1:0;i<=n;i++)pts.push([x0+(x1-x0)*i/n,y0+(y1-y0)*i/n]);}
+function arc(pts,cx,cy,R,t0,t1){const n=Math.round(Math.abs(t1-t0)*R/DS);for(let i=1;i<=n;i++){const t=t0+(t1-t0)*i/n;pts.push([cx+R*Math.cos(t),cy+R*Math.sin(t)]);}}
+const marks={};
+function build(){P=[];const r=st.a*Math.PI/180;for(const k in marks)delete marks[k];
+ if(st.mode==='chute'){line(P,0,st.h,0,0);marks.A=0;marks.B=P.length-1;}
+ if(st.mode==='incline'){const L=3;line(P,0,L*Math.sin(r),L*Math.cos(r),0);marks.A=0;marks.B=P.length-1;line(P,L*Math.cos(r),0,L*Math.cos(r)+2,0);}
+ if(st.mode==='remontee'){line(P,-2,0,0,0);marks.H=0;marks.A=P.length-1;const L=11;line(P,0,0,L*Math.cos(r),L*Math.sin(r));}
+ if(st.mode==='cercle'){line(P,0,0,1,0);marks.A=0;marks.B=P.length-1;arc(P,1,1,1,-Math.PI/2,Math.PI/2);marks.C=P.length-1;}
+ if(st.mode==='pendule'){const L=2,py=2.5,te=r+.25,b=-Math.PI/2;P.push([L*Math.cos(b-te),py+L*Math.sin(b-te)]);arc(P,0,py,L,b-te,b+te);marks.A=Math.round(.25*L/DS);marks.B=Math.round(te*L/DS);pend={x:0,y:py};}
+ if(st.mode==='coaster'){const c=st.ctrl,xs=c.map((_,i)=>i*1.5),pts=c.map((y,i)=>[xs[i],y]);const ext=[[-1.5,c[0]],...pts,[xs[xs.length-1]+1.5,c[c.length-1]]];const dense=[];
+  for(let i=1;i<ext.length-2;i++){const p0=ext[i-1],p1=ext[i],p2=ext[i+1],p3=ext[i+2];for(let k=0;k<200;k++){const t=k/200,t2=t*t,t3=t2*t;const f=(a,b,c2,d)=>.5*(2*b+(-a+c2)*t+(2*a-5*b+4*c2-d)*t2+(-a+3*b-3*c2+d)*t3);dense.push([f(p0[0],p1[0],p2[0],p3[0]),Math.max(.05,f(p0[1],p1[1],p2[1],p3[1]))]);}}
+  dense.push(pts[pts.length-1]);resample(dense);marks.A=0;marks.S=P.length-1;}
+}
+function resample(d){let acc=0,next=0,j=0;P=[d[0].slice()];for(let i=1;i<d.length;i++){const a=d[i-1],b=d[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);while(next+DS<=acc+l){next+=DS;const u=(next-acc)/l;P.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]);}acc+=l;}}
+let pend=null,trail=[],lastBall=[0,0];
+function zAt(s){const i=Math.min(P.length-1,Math.max(0,s/DS));const k=Math.floor(i),u=i-k;const a=P[k],b=P[Math.min(P.length-1,k+1)];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];}
+function slope(s){const i=Math.round(s/DS),a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];const d=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return(b[1]-a[1])/d;}
+function reset(){build();trail=[];const s0=st.mode==='pendule'?marks.A*DS:0;sim={s:s0,v:st.v0,t:0,Q:0,y0:zAt(s0)[1],done:false};hist=[];broken=false;reached=false;run=false;$('play').textContent='Lancer';
+ let ymin=Infinity,ymax=-Infinity;for(const p of P){ymin=Math.min(ymin,p[1]);ymax=Math.max(ymax,p[1]);}
+ S=Math.max(.5*st.m*st.v0**2+st.m*G*(Math.max(ymax,st.z0)-st.z0),st.m*G*Math.abs(Math.min(ymin,st.z0)-st.z0)+.5*st.m*st.v0**2,1e-3)*1.08;
+ S=Math.max(S,st.m*G*Math.abs(ymax-st.z0),st.m*G*Math.abs(ymin-st.z0));
+ badge('');fit();upd();}
+function E(){const y=zAt(sim.s)[1];const ec=.5*st.m*sim.v**2,ep=st.m*G*(y-st.z0);return{y,ec,ep,em:ec+ep};}
+function step(dt){if(sim.done)return;const fm=st.f/st.m,sl=slope(sim.s),gt=-G*sl;
+ if(Math.abs(sim.v)<1e-4&&Math.abs(gt)<=fm+1e-9){sim.v=0;if(st.f>0){sim.done=true;badge(stopMsg());}return;}
+ const dir=Math.abs(sim.v)<1e-4?Math.sign(gt):Math.sign(sim.v);let a=gt-fm*dir;
+ const v1=sim.v+a*dt;if(st.f>0&&Math.sign(v1)!==Math.sign(sim.v)&&sim.v!==0){/* friction stops */const ds=sim.v*sim.v/(2*Math.abs(a))*Math.sign(sim.v);sim.s+=ds;sim.Q+=st.f*Math.abs(ds);sim.v=0;sim.t+=dt;return;}
+ const ds=(sim.v+v1)/2*dt;sim.s+=ds;sim.Q+=st.f*Math.abs(ds);sim.v=v1;sim.t+=dt;
+ const end=(P.length-1)*DS;
+ if(st.mode==='cercle'&&sim.s>=end){sim.s=end;reached=true;sim.done=true;badge('Point C atteint ✔ (v = '+Math.abs(sim.v).toFixed(2)+' m/s)');}
+ else if(sim.s>=end){sim.s=end;sim.done=true;if(st.mode==='chute'){const ec=.5*st.m*sim.v**2;broken=ec>15;badge(broken?'Vitre cassée ! Ec = '+ec.toFixed(1)+' J':'La vitre résiste : Ec = '+ec.toFixed(1)+' J');}else badge(st.mode==='coaster'?'Drapeau S atteint ✔ (v = '+Math.abs(sim.v).toFixed(2)+' m/s)':'Fin de piste');}
+ else if(sim.s<=0&&sim.v<0){sim.s=0;sim.done=true;badge(st.mode==='cercle'?'C non atteint : retour en A':st.mode==='coaster'?'S non atteint : retour en A':sim.peak!==undefined?'Arrêt après L = '+sim.peak.toFixed(2)+' m sur AB, puis retour':'Retour au départ');}
+ if(st.mode==='remontee'&&!sim.done&&sim.v<=0&&sim.peak===undefined&&sim.s>2.0){sim.peak=sim.s-2;badge('Arrêt après L = '+(sim.s-2).toFixed(2)+' m sur AB');}
+}
+function stopMsg(){return st.mode==='remontee'?'Arrêt après L = '+Math.max(0,sim.s-2).toFixed(2)+' m sur AB':'Arrêt (frottement)';}
+function badge(t){t=t.replace(/(\d)\.(\d)/g,'$1,$2');const b=$('badge');b.textContent=t;b.style.display=t?'block':'none';}
+const fmt=v=>(Math.abs(v)<10?v.toFixed(2):v.toFixed(1)).replace('.',',')+' J';
+function setBar(el,v){const w=Math.min(50,Math.abs(v)/S*50);el.style.width=w+'%';el.style.left=(v>=0?50:50-w)+'%';}
+function upd(){const e=E();setBar($('bEc'),e.ec);setBar($('bEp'),e.ep);setBar($('bEm'),e.em);setBar($('bQ'),sim.Q);
+ $('oEc').textContent=fmt(e.ec);$('oEp').textContent=fmt(e.ep);$('oEm').textContent=fmt(e.em);$('oQ').textContent=fmt(sim.Q);
+ const W=st.m*G*(sim.y0-e.y);$('rz').textContent=(e.y-st.z0).toFixed(2).replace('.',',')+' m';$('rv').textContent=Math.abs(sim.v).toFixed(2).replace('.',',')+' m/s';
+ $('rw').textContent=fmt(W);$('rdp').textContent=fmt(-W);$('rdm').textContent=fmt(-sim.Q);$('rt').textContent=sim.t.toFixed(2).replace('.',',')+' s';}
+/* controls */
+const ctl=[['m','mo',v=>v.toFixed(1)+' kg'],['h','ho',v=>v.toFixed(1)+' m'],['a','ao',v=>v.toFixed(0)+'°'],['v','vo',v=>v.toFixed(2)+' m/s'],['f','fo',v=>v.toFixed(1)+' N'],['z','zo',v=>v.toFixed(1)+' m']];
+const key={m:'m',h:'h',a:'a',v:'v0',f:'f',z:'z0'};
+function sync(){ctl.forEach(([id,o,fm])=>{$(id).value=st[key[id]];$(o).textContent=fm(+st[key[id]]).replace('.',',');});
+ $('hRow').hidden=st.mode!=='chute';$('aRow').hidden=!(st.mode==='incline'||st.mode==='remontee'||st.mode==='pendule');$('aLab').textContent=st.mode==='pendule'?'Angle θ₀':'Angle α';$('edBox').hidden=st.mode!=='coaster';
+ document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));}
+ctl.forEach(([id,o,fm])=>$(id).addEventListener('input',()=>{st[key[id]]=+$(id).value;$(o).textContent=fm(+$(id).value).replace('.',',');
+ if(id==='z'){S=Math.max(S,1e-3);const y=[...P.map(p=>p[1])];S=Math.max(.5*st.m*st.v0**2+st.m*G*(Math.max(...y,st.z0)-st.z0),st.m*G*Math.abs(Math.min(...y,st.z0)-st.z0)+.5*st.m*st.v0**2)*1.08;upd();draw();}
+ else reset();}));
+document.querySelectorAll('.modes button').forEach(b=>b.addEventListener('click',()=>{st.mode=b.dataset.m;if(st.mode==='chute')st.v0=0;if(st.mode==='remontee'&&st.v0<1)st.v0=8;if(st.mode==='cercle'&&st.v0<1)st.v0=6.5;if(st.mode==='incline'||st.mode==='pendule'||st.mode==='coaster')st.v0=0;sync();reset();drawEd();}));
+$('play').addEventListener('click',()=>{if(sim.done)reset();run=!run;$('play').textContent=run?'Pause':'Lancer';});
+$('reset').addEventListener('click',reset);
+$('slow').addEventListener('click',()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow);$('slow').style.background=slow?'#ffd16633':'';});
+const presets={pendule:{mode:'pendule',v0:0,f:0,a:40,z0:0},coaster:{mode:'coaster',v0:0,f:0,z0:0,ctrl:[3.2,1.0,2.2,0.4,1.6,0.6,2.6]},'coaster-f':{mode:'coaster',v0:0,f:.6,m:1,z0:0,ctrl:[3.5,2.0,0.6,0.2,0.6,2.0,3.4]},chute:{mode:'chute',v0:0,f:0},incline:{mode:'incline',v0:0,f:0,a:30},'incline-f':{mode:'incline',v0:0,f:2,a:30,m:1},
+ exo1:{mode:'remontee',m:2,a:20,v0:8,f:0,z0:0},exo2a:{mode:'cercle',m:.5,v0:6.27,f:0,z0:0},exo2b:{mode:'cercle',m:.5,v0:7.47,f:1,z0:0}};
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{Object.assign(st,JSON.parse(JSON.stringify(presets[b.dataset.go])));sync();reset();drawEd();$('labo').scrollIntoView({behavior:'smooth'});setTimeout(()=>{run=true;$('play').textContent='Pause';},600);}));
+
+/* ---------- pseudo-3D renderer ---------- */
+const cv=$('cv'),cx=cv.getContext('2d'),view=$('view');let Wd=1,Ht=1,dpr=1;
+const cam={yaw:-.55,pitch:.32,dist:10,tx:0,ty:1.5,zoom:1};
+function fit(){let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const p of P){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}
+ y0=Math.min(y0,0,st.z0);y1=Math.max(y1,st.z0);cam.tx=(x0+x1)/2;cam.ty=(y0+y1)/2;cam.dist=Math.max(x1-x0,y1-y0,2.5)*1.9+3;}
+function proj(x,y,z){x-=cam.tx;y-=cam.ty;const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);let X=x*cy-z*sy,Z=x*sy+z*cy;const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);let Y=y*cp-Z*sp;Z=y*sp+Z*cp;
+ const d=cam.dist/cam.zoom+Z,f=Math.min(Wd,Ht)*1.25*cam.dist/cam.zoom/ (cam.dist/cam.zoom);const k=f/Math.max(.3,d);return[Wd/2+X*k,Ht/2-Y*k,d,k];}
+function poly(pts,fill,stroke,lw){cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();if(fill){cx.fillStyle=fill;cx.fill();}if(stroke){cx.strokeStyle=stroke;cx.lineWidth=lw||1;cx.stroke();}}
+function seg(a,b,c,w,dash){cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.strokeStyle=c;cx.lineWidth=w||1;cx.setLineDash(dash||[]);cx.stroke();cx.setLineDash([]);}
+function txt(t,p,c,sz,al){cx.font=`600 ${sz||13}px Inter,sans-serif`;cx.fillStyle=c||'#e9f7f4';const w=cx.measureText(t).width;let x=al==='right'?p[0]-w:p[0];x=Math.max(6,Math.min(Wd-w-6,x));const y=Math.max(14,Math.min(Ht-6,p[1]));cx.textAlign='left';cx.fillText(t,x,y);}
+function arrow(a,b,c,w){seg(a,b,c,w);const an=Math.atan2(b[1]-a[1],b[0]-a[0]),L=9;poly([b,[b[0]-L*Math.cos(an-.4),b[1]-L*Math.sin(an-.4)],[b[0]-L*Math.cos(an+.4),b[1]-L*Math.sin(an+.4)]],c);}
+function draw(){const r=view.getBoundingClientRect();dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);}
+ Wd=r.width;Ht=r.height;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,Wd,Ht);if(!P.length)return;
+ let x0=Infinity,x1=-Infinity;for(const p of P){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);}const gx0=Math.floor(x0-2),gx1=Math.ceil(x1+2),D=2;
+ /* floor */
+ poly([proj(gx0,0,-D),proj(gx1,0,-D),proj(gx1,0,D),proj(gx0,0,D)],'rgba(180,230,220,.08)');
+ for(let x=gx0;x<=gx1;x++)seg(proj(x,0,-D),proj(x,0,D),'rgba(200,240,232,.16)');for(let z=-D;z<=D;z++)seg(proj(gx0,0,z),proj(gx1,0,z),'rgba(200,240,232,.16)');
+ /* altitude ruler */
+ const ry0=Math.floor(Math.min(0,st.z0)),ry1=Math.ceil(Math.max(...P.map(p=>p[1]),st.z0)+.5);const rx=x0-1.2;
+ seg(proj(rx,ry0,-D),proj(rx,ry1,-D),'#cfe9e4',1.5);arrow(proj(rx,ry1-.3,-D),proj(rx,ry1,-D),'#cfe9e4',1.5);txt('z (m)',(p=>[p[0]+6,p[1]])(proj(rx,ry1,-D)),'#cfe9e4',12);
+ for(let y=ry0;y<ry1;y++){const p=proj(rx,y,-D);seg([p[0]-4,p[1]],[p[0]+4,p[1]],'#cfe9e4');txt(String(y),[p[0]-8,p[1]+4],'#a8cfc8',11,'right');}
+ /* reference plane */
+ const rp=[proj(gx0,st.z0,-D),proj(gx1,st.z0,-D),proj(gx1,st.z0,D),proj(gx0,st.z0,D)];poly(rp,'rgba(47,116,255,.16)','rgba(120,170,255,.8)',1.2);
+ txt('Epp = 0  (z₀ = '+st.z0.toFixed(1).replace('.',',')+' m)',(p=>[p[0]-6,p[1]-6])(proj(gx1,st.z0,D)),'#a9c6ff',12,'right');
+ /* energy ceiling */
+ if($('tCeil').checked){const e=E(),zc=st.z0+e.em/(st.m*G);if(isFinite(zc)&&zc<20){const cp=[proj(gx0,zc,-D),proj(gx1,zc,-D),proj(gx1,zc,D),proj(gx0,zc,D)];poly(cp,'rgba(255,209,102,.13)','rgba(255,209,102,.85)',1.2);
+  txt('Plafond d\'énergie : z max = '+zc.toFixed(2).replace('.',',')+' m',(p=>[p[0]+6,p[1]-8])(proj(gx0,zc,-D)),'#ffd166',12);}}
+ /* glass */
+ if(st.mode==='chute'){const g=[proj(-.7,0.02,-.7),proj(.7,0.02,-.7),proj(.7,0.02,.7),proj(-.7,0.02,.7)];poly(g,broken?'rgba(255,120,100,.25)':'rgba(140,220,240,.4)','#8fe0f0',1.2);
+  if(broken){const c=proj(0,.02,0);for(let i=0;i<9;i++){const an=i*0.7+.3;seg(c,proj(.7*Math.cos(an),.02,.7*Math.sin(an)),'#ffffffcc',1.2);}}}
+ /* track: pillars + ribbon */
+ const w=.28,stp=Math.max(1,Math.round(.06/DS)),quads=[];
+ for(let i=0;i<P.length-stp;i+=stp){const a=P[i],b=P[Math.min(P.length-1,i+stp)];const q=[proj(a[0],a[1],-w),proj(b[0],b[1],-w),proj(b[0],b[1],w),proj(a[0],a[1],w)];
+  const nx=-(b[1]-a[1]),ny=b[0]-a[0];const l=Math.hypot(nx,ny)||1;const sh=.55+.4*Math.abs(ny/l);quads.push([q.reduce((s,p)=>s+p[2],0)/4,q,sh]);}
+ const rib=st.mode!=='chute'&&st.mode!=='pendule';
+ if(rib){for(let i=0;i<P.length;i+=Math.round(.5/DS)){const p=P[i];if(p[1]>.05){seg(proj(p[0],p[1],-w),proj(p[0],0,-w),'rgba(200,230,225,.35)',2);seg(proj(p[0],p[1],w),proj(p[0],0,w),'rgba(200,230,225,.35)',2);}}}
+ else if(st.mode==='chute'){seg(proj(-.45,0,0),proj(-.45,st.h+.3,0),'rgba(200,230,225,.35)',3);}
+ else{/* pendulum stand */const t=pend.y+.15;seg(proj(-1.6,0,-.8),proj(-1.6,t,-.8),'#cfe9e4',3);seg(proj(1.6,0,-.8),proj(1.6,t,-.8),'#cfe9e4',3);seg(proj(-1.6,t,-.8),proj(1.6,t,-.8),'#cfe9e4',3);seg(proj(0,t,-.8),proj(0,pend.y,0),'#cfe9e4',2);
+  cx.beginPath();P.forEach((p,i)=>{const q=proj(p[0],p[1],0);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]);});cx.strokeStyle='rgba(255,255,255,.3)';cx.setLineDash([4,6]);cx.lineWidth=1;cx.stroke();cx.setLineDash([]);}
+ if(rib){quads.sort((p,q)=>q[0]-p[0]);for(const[d,q,sh]of quads){const c=Math.round(120+100*sh);poly(q,`rgb(${c-40},${c},${c-10})`,`rgba(20,60,60,.35)`,.6);}
+  for(const side of[-w,w]){cx.beginPath();P.forEach((p,i)=>{if(i%stp)return;const s=proj(p[0],p[1],side);i?cx.lineTo(s[0],s[1]):cx.moveTo(s[0],s[1]);});cx.strokeStyle='#e8fff9';cx.lineWidth=2;cx.stroke();}}
+ else if(st.mode==='chute'){seg(proj(0,st.h,0),proj(0,0,0),'rgba(255,255,255,.35)',1,[4,6]);}
+ if(st.mode==='coaster'){const e=P[P.length-1],b=proj(e[0],e[1],-.32),t=proj(e[0],e[1]+1.1,-.32);seg(b,t,'#fff',2);poly([t,proj(e[0]+.55,e[1]+.88,-.32),proj(e[0],e[1]+.66,-.32)],'#ef4b33');}
+ /* point labels */
+ for(const k in marks){const p=P[marks[k]];txt(k,(s=>[s[0]+8,s[1]-10])(proj(p[0],p[1],w+.1)),'#ffffff',15);}
+ /* ball */
+ const pos=zAt(sim.s),R=.22,lift=st.mode==='chute'?R:R;const n=(()=>{const i=Math.round(sim.s/DS),a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[-dy/l,dx/l,dx/l,dy/l];})();
+ let bx=pos[0],by=pos[1];if(st.mode==='pendule'){}else if(st.mode!=='chute'){bx+=n[0]*lift;by+=n[1]*lift;}else{by+=R;}
+ lastBall=[bx,by];
+ if(st.mode==='pendule'){seg(proj(pend.x,pend.y,0),proj(bx,by,0),'#e9f7f4',2);}
+ if($('tTrail').checked&&trail.length){for(const t of trail){const q=proj(t[0],t[1],0),r=t[2];cx.beginPath();cx.arc(q[0],q[1],Math.max(1.5,.06*q[3]),0,7);cx.fillStyle=`rgb(${Math.round(47+(239-47)*r)},${Math.round(116+(75-116)*r)},${Math.round(255+(51-255)*r)})`;cx.fill();}}
+ const sh=proj(bx,0,0);cx.beginPath();cx.ellipse(sh[0],sh[1],R*sh[3]*1.1,R*sh[3]*.4,0,0,7);cx.fillStyle='rgba(0,0,0,.3)';cx.fill();
+ /* height dashed to reference */
+ seg(proj(bx,by-R,0),proj(bx,st.z0,0),'#a9c6ff',1.2,[5,4]);
+ const bp=proj(bx,by,0),rr=R*bp[3];const gr=cx.createRadialGradient(bp[0]-rr*.4,bp[1]-rr*.4,rr*.1,bp[0],bp[1],rr);gr.addColorStop(0,'#ffd0c4');gr.addColorStop(.35,'#ef4b33');gr.addColorStop(1,'#7a1608');
+ cx.beginPath();cx.arc(bp[0],bp[1],rr,0,7);cx.fillStyle=gr;cx.fill();
+ /* vectors */
+ const pl=.8+st.m*.25;arrow(bp,proj(bx,by-pl,0),'#7fb0ff',2.5);txt('P',(p=>[p[0]+6,p[1]])(proj(bx,by-pl,0)),'#a9c6ff',13);
+ if(Math.abs(sim.v)>.05){const sg=Math.sign(sim.v),vl=Math.min(2.2,Math.abs(sim.v)*.25);const tip=proj(bx+n[2]*vl*sg,by+n[3]*vl*sg,0);arrow(bp,tip,'#ffd166',2.5);txt('v',[tip[0]+6,tip[1]-4],'#ffd166',13);}
+}
+/* chart */
+const ch=$('ch'),cc=ch.getContext('2d');
+function chart(){const r=ch.getBoundingClientRect();if(ch.width!==Math.round(r.width*dpr)){ch.width=Math.round(r.width*dpr);ch.height=Math.round(r.height*dpr);}
+ cc.setTransform(dpr,0,0,dpr,0,0);const W=r.width,H=r.height;cc.clearRect(0,0,W,H);const T=Math.max(1,hist.length?hist[hist.length-1][0]:1);
+ const X=t=>8+t/T*(W-16),Y=v=>H/2-v/S*(H/2-10);cc.strokeStyle='rgba(255,255,255,.3)';cc.beginPath();cc.moveTo(8,H/2);cc.lineTo(W-8,H/2);cc.stroke();
+ [['#ef4b33',1],['#2f74ff',2],['#f2f6f5',3],['#f39c12',4]].forEach(([c,k])=>{cc.beginPath();hist.forEach((h,i)=>i?cc.lineTo(X(h[0]),Y(h[k])):cc.moveTo(X(h[0]),Y(h[k])));cc.strokeStyle=c;cc.lineWidth=2;cc.stroke();});
+ cc.fillStyle='#a8cfc8';cc.font='11px Inter';cc.fillText('t = '+T.toFixed(1)+' s',W-62,H-6);}
+/* drag rotate */
+let drag=null;view.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,cam.yaw,cam.pitch];view.setPointerCapture(e.pointerId);view.style.cursor='grabbing';});
+view.addEventListener('pointermove',e=>{if(!drag)return;cam.yaw=drag[2]+(e.clientX-drag[0])*.008;cam.pitch=Math.max(-.1,Math.min(1.2,drag[3]+(e.clientY-drag[1])*.006));draw();});
+view.addEventListener('pointerup',()=>{drag=null;view.style.cursor='grab';});
+view.addEventListener('wheel',e=>{e.preventDefault();cam.zoom=Math.max(.5,Math.min(3,cam.zoom*(e.deltaY<0?1.1:.9)));draw();},{passive:false});
+let pinch=null;view.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch){cam.zoom=Math.max(.5,Math.min(3,cam.zoom*d/pinch));}pinch=d;draw();}},{passive:true});
+view.addEventListener('touchend',()=>pinch=null);
+/* track editor */
+const ed=$('ed'),ex=ed.getContext('2d'),edv=$('edv');
+const EX=i=>14+i*(edv.clientWidth-28)/(st.ctrl.length-1),EY=y=>edv.clientHeight-10-y/4*(edv.clientHeight-22);
+function drawEd(){if($('edBox').hidden)return;const W=edv.clientWidth,H=edv.clientHeight;ed.width=W*dpr;ed.height=H*dpr;ex.setTransform(dpr,0,0,dpr,0,0);ex.clearRect(0,0,W,H);
+ ex.strokeStyle='rgba(255,255,255,.12)';for(let y=0;y<=4;y++){ex.beginPath();ex.moveTo(0,EY(y));ex.lineTo(W,EY(y));ex.stroke();}
+ ex.fillStyle='#a8cfc8';ex.font='11px Inter';for(let y=1;y<=4;y++)ex.fillText(y+' m',W-28,EY(y)-3);
+ if(st.mode==='coaster'&&P.length){const x0=0,x1=(st.ctrl.length-1)*1.5;ex.beginPath();P.forEach((p,i)=>{const X=14+(p[0]-x0)/(x1-x0)*(W-28),Y=EY(p[1]);i?ex.lineTo(X,Y):ex.moveTo(X,Y);});ex.strokeStyle='#e8fff9';ex.lineWidth=2;ex.stroke();}
+ if($('tCeil').checked){const zc=st.z0+(.5*st.m*st.v0**2+st.m*G*(st.ctrl[0]-st.z0))/(st.m*G);ex.strokeStyle='#ffd166';ex.setLineDash([5,4]);ex.beginPath();ex.moveTo(0,EY(zc));ex.lineTo(W,EY(zc));ex.stroke();ex.setLineDash([]);}
+ st.ctrl.forEach((y,i)=>{ex.beginPath();ex.arc(EX(i),EY(y),8,0,7);ex.fillStyle=i===0?'#ef4b33':'#ffd166';ex.fill();});}
+let edI=-1;edv.addEventListener('pointerdown',e=>{const r=edv.getBoundingClientRect(),x=e.clientX-r.left;let b=0;st.ctrl.forEach((_,i)=>{if(Math.abs(EX(i)-x)<Math.abs(EX(b)-x))b=i;});edI=b;edv.setPointerCapture(e.pointerId);mv(e);});
+function mv(e){if(edI<0)return;const r=edv.getBoundingClientRect(),y=e.clientY-r.top;st.ctrl[edI]=Math.max(.1,Math.min(4,(edv.clientHeight-10-y)/(edv.clientHeight-22)*4));reset();drawEd();}
+edv.addEventListener('pointermove',mv);edv.addEventListener('pointerup',()=>edI=-1);
+const tracks={bosses:[3.2,1.0,2.2,0.4,1.6,0.6,2.6],vallee:[3.5,2.0,0.6,0.2,0.6,2.0,3.4],saut:[3.6,2.8,1.8,0.8,0.3,0.3,1.2]};
+document.querySelectorAll('[data-tr]').forEach(b=>b.addEventListener('click',()=>{st.ctrl=tracks[b.dataset.tr].slice();reset();drawEd();}));
+$('tCeil').addEventListener('change',()=>{draw();drawEd();});$('tTrail').addEventListener('change',draw);
+$('v').addEventListener('input',drawEd);
+/* défi */
+let df=null;const f2=v=>v.toFixed(2).replace('.',',');
+function newDefi(){const zA=+(0.6+Math.random()*1.2).toFixed(1),zS=+Math.min(3.9,zA+0.8+Math.random()*1.6).toFixed(1);
+ const mid=[0,0,0,0,0].map(()=>+(0.2+Math.random()*(zS-0.6)).toFixed(1));df={ctrl:[zA,...mid,zS],zA,zS,v:Math.sqrt(2*G*(zS-zA))};
+ $('dfTxt').innerHTML=`Sur la piste « montagnes russes » (sans frottement), la bille part de A à l'altitude z<sub>A</sub> = ${f2(zA)} m. Le drapeau S, point le plus haut de la piste, est à z<sub>S</sub> = ${f2(zS)} m. Quelle vitesse <b>minimale</b> v<sub>A</sub> faut-il lui donner en A pour atteindre S ? (g = 9,8 N/kg)`;
+ $('dfAns').innerHTML=`Conservation de E<sub>m</sub> entre A et S, avec v<sub>S</sub> = 0 au minimum :<br>½·m·v<sub>A</sub><sup>2</sup> + m·g·z<sub>A</sub> = m·g·z<sub>S</sub> ⇒ v<sub>A</sub> = √(2·g·(z<sub>S</sub> − z<sub>A</sub>)) = √(2 × 9,8 × ${f2(zS-zA)}) ≈ <b>${f2(df.v)} m/s</b><br>La masse n'intervient pas.`;
+ $('dfIn').value='';$('dfFb').textContent='';}
+$('dfNew').addEventListener('click',newDefi);
+$('dfChk').addEventListener('click',()=>{const v=parseFloat(String($('dfIn').value).replace(',','.'));if(!(v>=0)){$('dfFb').textContent='Entre une valeur en m/s.';return;}
+ const e=(v-df.v)/df.v;$('dfFb').textContent=Math.abs(e)<.03?'✔ Bravo, ton calcul est juste ! Lance pour le voir.':e<0?'✘ Trop faible : la bille ne franchira pas S. Revois ton bilan d\'énergie.':'✘ Trop grand : la bille passe, mais ce n\'est pas la vitesse minimale.';});
+$('dfGo').addEventListener('click',()=>{const v=parseFloat(String($('dfIn').value).replace(',','.'));Object.assign(st,{mode:'coaster',ctrl:df.ctrl.slice(),v0:Math.min(12,v>=0?v:0),f:0,m:1,z0:0});sync();reset();drawEd();$('labo').scrollIntoView({behavior:'smooth'});setTimeout(()=>{run=true;$('play').textContent='Pause';},600);});
+newDefi();
+/* loop */
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(run&&!sim.done){const k=slow?.25:1;const n=Math.ceil(dt*k/0.002);for(let i=0;i<n;i++)step(dt*k/n);const e=E();hist.push([sim.t,e.ec,e.ep,e.em,sim.Q]);{let ym=Infinity;for(const p of P)ym=Math.min(ym,p[1]);const pe=st.m*G*(e.y-ym),r=e.ec+pe>1e-9?e.ec/(e.ec+pe):0;const l=trail[trail.length-1];if(!l||Math.hypot(l[0]-lastBall[0],l[1]-lastBall[1])>.08)trail.push([lastBall[0],lastBall[1],r]);if(trail.length>1500)trail.shift();}if(hist.length>4000)hist.splice(0,hist.length-4000);upd();if(sim.done){run=false;$('play').textContent='Rejouer';}}
+ draw();chart();requestAnimationFrame(loop);}
+new ResizeObserver(()=>{draw();chart();drawEd();}).observe(view);
+sync();reset();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

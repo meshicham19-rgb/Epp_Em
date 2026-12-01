@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le voyage de l'énergie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: un parcours de fête foraine scientifique : joueur, mais rigoureux.
+IDEA: l'énergie est un liquide qu'on verse d'un réservoir à l'autre (vases communicants).
+PICTURE: cinq scènes 3D tournables (grue, observateurs, rampe, frottement, cloche) + réservoirs animés.
+COLOUR and TYPE: nuit sarcelle profonde ; Ec corail, Epp bleu, Em blanc, Q orange, plafond or. Archivo 900 + Inter.
+LAYOUT: en-tête auteur, héros, puis chaque chapitre = scène à droite, récit et questions à gauche.
+*/
+:root{--bg:#071e22;--bg2:#0b2b31;--card:#0f353c;--ink:#ecf6f4;--mute:#9fc1bb;--line:#1f4b52;
+--ec:#ff5a3c;--ep:#3d82ff;--em:#ffffff;--q:#ffa41b;--gold:#ffd166;--ok:#2ecc8f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(36px,6.4vw,72px);font-weight:900;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.4vw,40px);font-weight:900}
+h3{font-size:18px;font-weight:800;margin-top:1.1em}
+p{max-width:66ch;margin:.4em 0}
+sub{font-size:.72em}
+.band{padding:clamp(28px,4.5vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:#051518;padding-block:14px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;align-items:center}
+.top b{font-family:Archivo;font-size:18px;display:block}.top span{font-size:13.5px;color:var(--mute)}
+.hero{background:radial-gradient(90% 120% at 80% 0%,#145a63 0%,#0a2e34 45%,#071e22 100%)}
+.hero p{font-size:18px;color:#cfe6e2}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chips a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:#ffffff12;border:1px solid #ffffff22;border-radius:12px;padding:10px 14px;min-height:44px;font-weight:600}
+.chips a i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#071e22;background:var(--gold)}
+.ch{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr);gap:clamp(18px,3vw,40px);align-items:start}
+.ch.rev{grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr)}
+.ch.rev .story{order:2}
+@media(max-width:920px){.ch,.ch.rev{grid-template-columns:minmax(0,1fr)}.ch.rev .story{order:0}}
+@media(max-width:600px){.view .hint{display:none}.view .live{font-size:13.5px}}
+.alt{background:var(--bg2)}
+.kick{color:var(--gold);font-weight:700;font-size:15px;margin-bottom:6px}
+.stage{background:#05171a;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.view{position:relative;height:clamp(320px,44vw,460px);touch-action:none;cursor:grab;background:radial-gradient(110% 90% at 35% 0%,#1a5f68,#0a2a30 55%,#061a1d)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%}
+.view .msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#fff;color:#0b2b31;font-weight:800;font-family:Archivo;border-radius:10px;padding:6px 14px;font-size:17px;display:none;white-space:nowrap;box-shadow:0 6px 20px #0006}
+.view .hint{position:absolute;left:12px;bottom:8px;font-size:12.5px;color:#9fc1bb;pointer-events:none}
+.view .live{position:absolute;right:12px;bottom:10px;font:600 15px 'Times New Roman',serif;background:#071e22d9;border:1px solid var(--line);border-radius:10px;padding:6px 12px;max-width:calc(100% - 24px)}
+.dock{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){.dock{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:grid;gap:6px;align-content:start}
+.sl{display:grid;grid-template-columns:7.4em minmax(0,1fr) 4.9em;align-items:center;gap:8px;font-size:14px}
+.sl output{text-align:right;font-weight:600;font-size:13.5px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--gold);height:30px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:700 14px Inter;border:1px solid #2e6a73;background:transparent;color:var(--ink);border-radius:10px;padding:0 14px;min-height:42px;cursor:pointer}
+.btn.hot{background:var(--ec);border-color:var(--ec);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#071e22}
+.btn:focus-visible,.rv:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tanks svg{display:block;height:230px;width:auto;max-width:100%}
+@media(max-width:600px){.tanks svg{height:200px;margin:0 auto}}
+.f{font:17px 'Times New Roman',serif;background:#ffffff0d;border:1px solid var(--line);border-radius:10px;padding:8px 14px;display:inline-block;margin:6px 0}
+.rv{font:700 14px Inter;background:#ffffff;color:#071e22;border:0;border-radius:9px;padding:0 14px;min-height:40px;cursor:pointer;margin:4px 0}
+.rv[aria-expanded=true]{background:var(--ok);color:#04241a}
+.ans{display:none;border:1px dashed var(--ok);background:#0d3a2d;border-radius:10px;padding:10px 14px;margin:6px 0 12px}
+.ans.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.q{margin-top:12px}
+.obs{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}
+.obs th,.obs td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.obs th:first-child,.obs td:first-child{text-align:left}
+.obs td b{font-weight:700}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.target{background:#ffd16622;border:1px solid var(--gold);border-radius:10px;padding:8px 12px;font-weight:600;margin-top:8px}
+.ok{color:var(--ok);font-weight:700}
+.pin{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.pin input{font:16px Inter;width:7em;min-height:44px;border-radius:9px;border:1px solid var(--line);background:#071e22;color:var(--ink);padding:0 10px}
+.score{font-family:Archivo;font-weight:800;color:var(--gold)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:10px}
+.sum div{background:var(--card);border-radius:14px;padding:16px;border-top:4px solid var(--c)}
+.sum b{display:block;font-family:Archivo;font-size:18px;margin-bottom:4px}
+footer{background:#051518;color:var(--mute);font-size:14px}
+footer b{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.ans.on{animation:none}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap"><div><b>Pr Hicham MESBAH</b><span>Docteur en Électronique, traitement du signal et contrôle non destructif</span></div><span>1<sup>re</sup> année Bac · Physique</span></div></header>
+
+<section class="band hero"><div class="wrap">
+ <h1>Le voyage de l'énergie</h1>
+ <p>Cinq scènes en 3D pour <b>voir</b> l'énergie potentielle de pesanteur E<sub>pp</sub> et l'énergie mécanique E<sub>m</sub>. Ici, l'énergie est un liquide : elle passe d'un réservoir à l'autre, mais sa quantité totale ne change pas… sauf quand le frottement la fait fuir en chaleur.</p>
+ <p style="color:var(--mute);font-size:15px">Dans chaque scène : glisse pour tourner, molette pour zoomer, et attrape la bille quand c'est possible.</p>
+ <nav class="chips">
+  <a href="#c1"><i>1</i>La grue : stocker E<sub>pp</sub></a>
+  <a href="#c2"><i>2</i>Trois observateurs</a>
+  <a href="#c3"><i>3</i>Les vases communicants</a>
+  <a href="#c4"><i>4</i>La fuite de chaleur</a>
+  <a href="#c5"><i>5</i>Sonne la cloche !</a>
+ </nav>
+</div></section>
+
+<!-- =============== CHAPITRE 1 =============== -->
+<section class="band" id="c1"><div class="wrap ch">
+ <div class="story">
+  <div class="kick">Chapitre 1</div>
+  <h2>La grue : on stocke de l'énergie en montant</h2>
+  <p>Monter une bille demande un travail contre le poids. Ce travail n'est pas perdu : il est <b>stocké</b> sous forme d'énergie potentielle de pesanteur.</p>
+  <div class="f">E<sub>pp</sub> = m · g · (z − z<sub>0</sub>)</div>
+  <p><b>Attrape la bille</b> dans la scène et monte-la ou descends-la. Regarde le réservoir bleu se remplir.</p>
+  <div class="q"><b>1.</b> Si tu doubles la masse, que devient E<sub>pp</sub> à la même hauteur ?</div>
+  <button class="rv">Révéler</button><div class="ans">Elle <b>double</b> : E<sub>pp</sub> est proportionnelle à m.</div>
+  <div class="q"><b>2.</b> Descends la bille sous le plan bleu de référence. Que se passe-t-il ?</div>
+  <button class="rv">Révéler</button><div class="ans">z − z<sub>0</sub> &lt; 0, donc <b>E<sub>pp</sub> &lt; 0</b> : l'énergie potentielle est une grandeur algébrique. Le réservoir se vide et la valeur s'affiche en rouge.</div>
+  <div class="q"><b>3.</b> Pourquoi dit-on que E<sub>pp</sub> est de l'énergie « en réserve » ?</div>
+  <button class="rv">Révéler</button><div class="ans">Si on lâche la bille, cette énergie se transforme en énergie cinétique pendant la chute : elle était disponible, en attente.</div>
+  <div class="target" id="t1"></div>
+  <div class="row" style="margin-top:8px"><button class="btn gold" id="t1n">Nouveau défi</button><span id="t1s" class="score"></span></div>
+ </div>
+ <div class="stage">
+  <div class="view" id="v1"><canvas></canvas><div class="msg"></div><div class="live" id="l1"></div><div class="hint">Attrape la bille ↕ · glisse ailleurs pour tourner</div></div>
+  <div class="dock">
+   <div class="ctl">
+    <label class="sl"><span>Masse m</span><input type="range" id="c1m" min="0.5" max="5" step="0.5" value="2"><output></output></label>
+    <label class="sl"><span>Hauteur z</span><input type="range" id="c1z" min="0" max="4" step="0.05" value="1.5"><output></output></label>
+    <label class="sl"><span>Référence z<sub>0</sub></span><input type="range" id="c1r" min="-1" max="3" step="0.1" value="0"><output></output></label>
+   </div>
+   <div class="tanks" id="k1"></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- =============== CHAPITRE 2 =============== -->
+<section class="band alt" id="c2"><div class="wrap ch rev">
+ <div class="story">
+  <div class="kick">Chapitre 2</div>
+  <h2>Trois observateurs, trois valeurs… une seule variation</h2>
+  <p>Trois élèves regardent la même bille. Chacun choisit sa propre référence : le <span style="color:#2ecc8f;font-weight:700">sol</span>, la <span style="color:#ffa41b;font-weight:700">table</span> ou le <span style="color:#3d82ff;font-weight:700">plafond</span>.</p>
+  <table class="obs"><thead><tr><th>Observateur</th><th>z<sub>0</sub></th><th>E<sub>pp</sub></th><th>ΔE<sub>pp</sub> depuis A</th></tr></thead><tbody id="o2"></tbody></table>
+  <div class="row" style="margin-top:10px"><button class="btn gold" id="c2A">Mémoriser la position A</button></div>
+  <p style="font-size:14.5px;color:var(--mute)">Mémorise A, puis déplace la bille vers une position B. Compare les colonnes.</p>
+  <div class="q"><b>1.</b> Les trois E<sub>pp</sub> sont différentes. Qui a raison ?</div>
+  <button class="rv">Révéler</button><div class="ans"><b>Tous les trois.</b> La valeur de E<sub>pp</sub> dépend du choix (arbitraire) de l'état de référence.</div>
+  <div class="q"><b>2.</b> Et la colonne ΔE<sub>pp</sub> ?</div>
+  <button class="rv">Révéler</button><div class="ans">Elle est <b>identique</b> pour les trois : ΔE<sub>pp</sub> = m·g·(z<sub>B</sub> − z<sub>A</sub>) = −W<sub>A→B</sub>(P). La constante de référence s'élimine. C'est pour cela que seule la <b>variation</b> a un sens physique.</div>
+ </div>
+ <div class="stage">
+  <div class="view" id="v2"><canvas></canvas><div class="msg"></div><div class="live" id="l2"></div><div class="hint">Attrape la bille ↕</div></div>
+  <div class="dock"><div class="ctl">
+   <label class="sl"><span>Masse m</span><input type="range" id="c2m" min="0.5" max="5" step="0.5" value="1"><output></output></label>
+   <label class="sl"><span>Hauteur z</span><input type="range" id="c2z" min="0" max="2.6" step="0.05" value="1.2"><output></output></label>
+  </div></div>
+ </div>
+</div></section>
+
+<!-- =============== CHAPITRE 3 =============== -->
+<section class="band" id="c3"><div class="wrap ch">
+ <div class="story">
+  <div class="kick">Chapitre 3</div>
+  <h2>Les vases communicants de l'énergie</h2>
+  <p>Lâche la bille dans la rampe <b>sans frottement</b>. L'énergie coule du réservoir <span style="color:var(--ep);font-weight:700">E<sub>pp</sub></span> vers le réservoir <span style="color:var(--ec);font-weight:700">E<sub>c</sub></span>, puis revient… mais le réservoir blanc <b>E<sub>m</sub></b> ne bouge jamais.</p>
+  <div class="f">E<sub>m</sub> = E<sub>c</sub> + E<sub>pp</sub> = constante</div>
+  <p>Le <b style="color:var(--gold)">plan doré</b> est le plafond d'énergie : la hauteur où toute E<sub>m</sub> serait sous forme potentielle. La bille ne le dépasse jamais.</p>
+  <div class="q"><b>1.</b> Où la bille va-t-elle le plus vite ?</div>
+  <button class="rv">Révéler</button><div class="ans">Au point le plus bas : E<sub>pp</sub> y est minimale, donc E<sub>c</sub> = E<sub>m</sub> − E<sub>pp</sub> est maximale. La traînée y est rouge.</div>
+  <div class="q"><b>2.</b> Jusqu'où remonte-t-elle de l'autre côté ?</div>
+  <button class="rv">Révéler</button><div class="ans">Exactement à sa hauteur de départ : elle touche le plafond d'énergie, où v = 0.</div>
+  <div class="q"><b>3.</b> Calcule la vitesse au fond pour h = 1,5 m. Vérifie avec la scène.</div>
+  <button class="rv">Révéler</button><div class="ans">m·g·h = ½·m·v<sup>2</sup> ⇒ v = √(2gh) = √(2 × 9,8 × 1,5) ≈ <b>5,42 m/s</b>, quelle que soit la masse.</div>
+ </div>
+ <div class="stage">
+  <div class="view" id="v3"><canvas></canvas><div class="msg"></div><div class="live" id="l3"></div><div class="hint">Glisse pour tourner · molette pour zoomer</div></div>
+  <div class="dock">
+   <div class="ctl">
+    <label class="sl"><span>Départ h</span><input type="range" id="c3h" min="0.3" max="1.9" step="0.05" value="1.5"><output></output></label>
+    <label class="sl"><span>Masse m</span><input type="range" id="c3m" min="0.5" max="5" step="0.5" value="1"><output></output></label>
+    <div class="row"><button class="btn hot" id="c3go">Lâcher la bille</button><button class="btn" id="c3re">Remettre</button><button class="btn" id="c3sl">Ralenti</button></div>
+   </div>
+   <div class="tanks" id="k3"></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- =============== CHAPITRE 4 =============== -->
+<section class="band alt" id="c4"><div class="wrap ch rev">
+ <div class="story">
+  <div class="kick">Chapitre 4</div>
+  <h2>La fuite : le frottement chauffe</h2>
+  <p>Même rampe, mais <b>avec frottement</b>. À chaque passage, un peu d'énergie fuit dans le réservoir <span style="color:var(--q);font-weight:700">Q</span> (chaleur). La piste rougit en chauffant, le plafond doré descend, et E<sub>m</sub> diminue.</p>
+  <div class="f">ΔE<sub>m</sub> = W(f) = −f · d = −Q</div>
+  <div class="q"><b>1.</b> Que vaut E<sub>c</sub> + E<sub>pp</sub> + Q pendant tout le mouvement ?</div>
+  <button class="rv">Révéler</button><div class="ans">Elle reste constante et égale à l'énergie mécanique de départ : l'énergie n'est pas détruite, elle est <b>transformée</b> en chaleur.</div>
+  <div class="q"><b>2.</b> Pourquoi la bille finit-elle au fond ?</div>
+  <button class="rv">Révéler</button><div class="ans">E<sub>m</sub> diminue à chaque aller-retour, donc le plafond descend. Quand toute l'énergie disponible a fui, la bille s'arrête au point le plus bas.</div>
+  <div class="q"><b>3.</b> Avec f constant, comment calculer Q après une distance d ?</div>
+  <button class="rv">Révéler</button><div class="ans">Q = f × d, où d est la distance totale parcourue (aller et retour compris). Compare avec le réservoir orange.</div>
+ </div>
+ <div class="stage">
+  <div class="view" id="v4"><canvas></canvas><div class="msg"></div><div class="live" id="l4"></div><div class="hint">Glisse pour tourner · molette pour zoomer</div></div>
+  <div class="dock">
+   <div class="ctl">
+    <label class="sl"><span>Frottement f</span><input type="range" id="c4f" min="0" max="3" step="0.1" value="0.8"><output></output></label>
+    <label class="sl"><span>Départ h</span><input type="range" id="c4h" min="0.3" max="1.9" step="0.05" value="1.8"><output></output></label>
+    <label class="sl"><span>Masse m</span><input type="range" id="c4m" min="0.5" max="5" step="0.5" value="1"><output></output></label>
+    <div class="row"><button class="btn hot" id="c4go">Lâcher la bille</button><button class="btn" id="c4re">Remettre</button><button class="btn" id="c4sl">Ralenti</button></div>
+   </div>
+   <div class="tanks" id="k4"></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- =============== CHAPITRE 5 =============== -->
+<section class="band" id="c5"><div class="wrap ch">
+ <div class="story">
+  <div class="kick">Chapitre 5 · le jeu</div>
+  <h2>Sonne la cloche !</h2>
+  <p>Comme à la fête foraine : on frappe un palet qui monte le long d'un mât. S'il atteint la cloche, elle sonne. Toute son énergie cinétique doit devenir de l'énergie potentielle.</p>
+  <div class="target" id="t5"></div>
+  <div class="pin"><label for="c5in">Ma prédiction : v =</label><input id="c5in" type="text" inputmode="decimal" placeholder="ex. 7,42"> m/s <button class="btn" id="c5chk">Vérifier</button><button class="btn gold" id="c5use">Frapper avec ma valeur</button></div>
+  <div id="c5fb" style="margin-top:8px;font-weight:600;min-height:1.4em"></div>
+  <p>Coups parfaits : <span class="score" id="c5sc">0</span> <span style="color:var(--mute);font-size:14px">(la cloche sonne avec moins de 0,6 m/s au sommet)</span></p>
+  <button class="rv">Révéler la méthode</button><div class="ans" id="c5ans"></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="c5new">Nouvelle cloche</button></div>
+ </div>
+ <div class="stage">
+  <div class="view" id="v5"><canvas></canvas><div class="msg"></div><div class="live" id="l5"></div><div class="hint">Glisse pour tourner</div></div>
+  <div class="dock">
+   <div class="ctl">
+    <label class="sl"><span>Vitesse v</span><input type="range" id="c5v" min="0" max="12" step="0.01" value="6"><output></output></label>
+    <label class="sl"><span>Masse m</span><input type="range" id="c5m" min="0.5" max="5" step="0.5" value="1"><output></output></label>
+    <label class="sl"><span>Frottement f</span><input type="range" id="c5f" min="0" max="5" step="0.1" value="0"><output></output></label>
+    <div class="row"><button class="btn hot" id="c5go">Frapper !</button></div>
+   </div>
+   <div class="tanks" id="k5"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Ce qu'il faut retenir</h2>
+ <div class="sum">
+  <div style="--c:var(--ep)"><b>E<sub>pp</sub> = m·g·(z − z<sub>0</sub>)</b>Énergie en réserve due à l'altitude. Sa valeur dépend de la référence, elle peut être négative.</div>
+  <div style="--c:var(--gold)"><b>ΔE<sub>pp</sub> = −W<sub>A→B</sub>(P)</b>La variation ne dépend pas de la référence : tous les observateurs sont d'accord.</div>
+  <div style="--c:var(--em)"><b>E<sub>m</sub> = E<sub>c</sub> + E<sub>pp</sub></b>Sans frottement, elle se conserve : l'énergie passe d'un réservoir à l'autre.</div>
+  <div style="--c:var(--q)"><b>ΔE<sub>m</sub> = −f·d = −Q</b>Avec frottement, E<sub>m</sub> diminue : l'énergie perdue devient chaleur.</div>
+ </div>
+</div></section>
+
+<footer class="band"><div class="wrap"><b>Pr Hicham MESBAH</b> — Docteur en Électronique, traitement du signal et contrôle non destructif · g = 9,8 N/kg dans toutes les scènes.</div></footer>
+
+<script>
+{
+const G=9.8,$=id=>document.getElementById(id),fr=(v,d=2)=>v.toFixed(d).replace('.',',');
+/* ---------- reveal ---------- */
+document.querySelectorAll('.rv').forEach(b=>{let a=b.nextElementSibling;b.dataset.t=b.textContent;b.setAttribute('aria-expanded','false');
+ b.addEventListener('click',()=>{const on=a.classList.toggle('on');b.setAttribute('aria-expanded',on);b.textContent=on?'Masquer':b.dataset.t;});});
+/* ---------- sliders ---------- */
+function bindSl(id,fmt,cb){const el=$(id),o=el.nextElementSibling;const f=()=>{o.textContent=fmt(+el.value);cb&&cb(+el.value);};el.addEventListener('input',f);o.textContent=fmt(+el.value);return el;}
+/* ---------- colours ---------- */
+const rgb=h=>h[0]==='#'?[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)):h.match(/[\d.]+/g).slice(0,3).map(Number);
+const sh=(h,k)=>'rgb('+rgb(h).map(v=>Math.round(Math.max(0,Math.min(255,v*k)))).join(',')+')';
+const mix=(a,b,t)=>{const A=rgb(a),B=rgb(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';};
+/* ---------- pseudo-3D view ---------- */
+const LIGHT=(()=>{const v=[-.45,1,.55],l=Math.hypot(...v);return v.map(x=>x/l);})();
+function View(host,o){const cv=host.querySelector('canvas'),c=cv.getContext('2d');const V={cv,c,host,yaw:o.yaw??-.5,pitch:o.pitch??.32,dist:o.dist??9,tx:o.tx??0,ty:o.ty??1.2,zoom:1,list:[],W:1,H:1,pick:null,onDrag:null,msgEl:host.querySelector('.msg')};
+ let d=null;
+ cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(V.pick&&V.pick(x,y)){d={m:'o',y};host.style.cursor='ns-resize';}else{d={m:'r',x:e.clientX,y:e.clientY,yaw:V.yaw,pitch:V.pitch};host.style.cursor='grabbing';}cv.setPointerCapture(e.pointerId);});
+ cv.addEventListener('pointermove',e=>{if(!d)return;if(d.m==='o'){const r=cv.getBoundingClientRect(),y=e.clientY-r.top;V.onDrag(y-d.y);d.y=y;}
+  else{V.yaw=d.yaw+(e.clientX-d.x)*.008;V.pitch=Math.max(-.05,Math.min(1.25,d.pitch+(e.clientY-d.y)*.006));}});
+ const up=()=>{d=null;host.style.cursor='grab';};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{e.preventDefault();V.zoom=Math.max(.55,Math.min(2.8,V.zoom*(e.deltaY<0?1.1:.9)));},{passive:false});
+ V.begin=()=>{const r=cv.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);const w=Math.round(r.width*dp),h=Math.round(r.height*dp);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}V.W=r.width;V.H=r.height;c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,V.W,V.H);V.list=[];};
+ V.cam=(x,y,z)=>{x-=V.tx;y-=V.ty;const cy=Math.cos(V.yaw),sy=Math.sin(V.yaw);const X=x*cy-z*sy,Z0=x*sy+z*cy;const cp=Math.cos(V.pitch),sp=Math.sin(V.pitch);return[X,y*cp-Z0*sp,y*sp+Z0*cp];};
+ V.rot=(x,y,z)=>{const cy=Math.cos(V.yaw),sy=Math.sin(V.yaw);const X=x*cy-z*sy,Z0=x*sy+z*cy;const cp=Math.cos(V.pitch),sp=Math.sin(V.pitch);return[X,y*cp-Z0*sp,y*sp+Z0*cp];};
+ V.p=(x,y,z)=>{const q=V.cam(x,y,z),D=V.dist/V.zoom,d2=D+q[2],k=Math.min(V.W,V.H*1.25)*1.15/Math.max(.35,d2);return[V.W/2+q[0]*k,V.H/2-q[1]*k,d2,k];};
+ V.add=(dep,fn)=>V.list.push([dep,fn]);
+ V.flush=()=>{V.list.sort((a,b)=>b[0]-a[0]);for(const[,f]of V.list)f();};
+ V.line=(a,b,col,w=1,dash)=>{c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.stroke();c.setLineDash([]);};
+ V.poly=(pts,fill,stroke,lw=1)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}};
+ V.text=(t,p,col='#ecf6f4',sz=13,al='left',wt=600)=>{c.font=`${wt} ${sz}px Inter,sans-serif`;const w=c.measureText(t).width;let x=al==='right'?p[0]-w:al==='center'?p[0]-w/2:p[0];x=Math.max(6,Math.min(V.W-w-6,x));c.fillStyle=col;c.textAlign='left';c.fillText(t,x,Math.max(sz+2,Math.min(V.H-6,p[1])));};
+ V.arrow=(a,b,col,w=2.5)=>{V.line(a,b,col,w);const an=Math.atan2(b[1]-a[1],b[0]-a[0]),L=9;V.poly([b,[b[0]-L*Math.cos(an-.42),b[1]-L*Math.sin(an-.42)],[b[0]-L*Math.cos(an+.42),b[1]-L*Math.sin(an+.42)]],col);};
+ V.ground=(x0,x1,z0,z1)=>{V.poly([V.p(x0,0,z0),V.p(x1,0,z0),V.p(x1,0,z1),V.p(x0,0,z1)],'rgba(170,225,215,.09)');for(let x=Math.ceil(x0);x<=x1;x++)V.line(V.p(x,0,z0),V.p(x,0,z1),'rgba(200,240,232,.13)');for(let z=Math.ceil(z0);z<=z1;z++)V.line(V.p(x0,0,z),V.p(x1,0,z),'rgba(200,240,232,.13)');};
+ V.plane=(y,x0,x1,z0,z1,fill,stroke,label,lcol)=>{V.poly([V.p(x0,y,z0),V.p(x1,y,z0),V.p(x1,y,z1),V.p(x0,y,z1)],fill,stroke,1.2);if(label){const q=V.p(x1,y,z0);V.text(label,[q[0]-6,q[1]-7],lcol||stroke,12,'right');}};
+ V.box=(x,y,z,sx,sy,sz,col)=>{const X=[x-sx/2,x+sx/2],Y=[y,y+sy],Z=[z-sz/2,z+sz/2];
+  const F=[[[X[0],Y[0],Z[1]],[X[1],Y[0],Z[1]],[X[1],Y[1],Z[1]],[X[0],Y[1],Z[1]],[0,0,1]],[[X[1],Y[0],Z[0]],[X[0],Y[0],Z[0]],[X[0],Y[1],Z[0]],[X[1],Y[1],Z[0]],[0,0,-1]],
+   [[X[1],Y[0],Z[1]],[X[1],Y[0],Z[0]],[X[1],Y[1],Z[0]],[X[1],Y[1],Z[1]],[1,0,0]],[[X[0],Y[0],Z[0]],[X[0],Y[0],Z[1]],[X[0],Y[1],Z[1]],[X[0],Y[1],Z[0]],[-1,0,0]],
+   [[X[0],Y[1],Z[1]],[X[1],Y[1],Z[1]],[X[1],Y[1],Z[0]],[X[0],Y[1],Z[0]],[0,1,0]],[[X[0],Y[0],Z[0]],[X[1],Y[0],Z[0]],[X[1],Y[0],Z[1]],[X[0],Y[0],Z[1]],[0,-1,0]]];
+  for(const f of F){const n=f[4],cn=V.rot(...n);const cc=f.slice(0,4).reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4,s[2]+p[2]/4],[0,0,0]);const q=V.cam(...cc),D=V.dist/V.zoom;
+   if(cn[0]*q[0]+cn[1]*q[1]+cn[2]*(D+q[2])>=0)continue;const k=.48+.6*Math.max(0,n[0]*LIGHT[0]+n[1]*LIGHT[1]+n[2]*LIGHT[2]);const pts=f.slice(0,4).map(p=>V.p(...p));
+   V.add(D+q[2],()=>V.poly(pts,sh(col,k),sh(col,k*.7),.6));}};
+ V.ball=(x,y,z,r,col,glow)=>{const q=V.p(x,y,z);V.add(q[2]-r,()=>{const rr=r*q[3];const g=c.createRadialGradient(q[0]-rr*.4,q[1]-rr*.45,rr*.1,q[0],q[1],rr);g.addColorStop(0,'#fff6f2');g.addColorStop(.3,col);g.addColorStop(1,sh(col,.35));
+  if(glow){c.beginPath();c.arc(q[0],q[1],rr*1.9,0,7);c.fillStyle=glow;c.fill();}c.beginPath();c.arc(q[0],q[1],rr,0,7);c.fillStyle=g;c.fill();});return q;};
+ V.shadow=(x,z,r,a=.32)=>{const q=V.p(x,0,z);c.beginPath();c.ellipse(q[0],q[1],r*q[3]*1.1,r*q[3]*.45*Math.max(.25,Math.sin(V.pitch)+.2),0,0,7);c.fillStyle=`rgba(0,0,0,${a})`;c.fill();};
+ V.msg=(t,ms=1400)=>{const m=V.msgEl;m.textContent=t;m.style.display='block';clearTimeout(V._mt);if(ms)V._mt=setTimeout(()=>m.style.display='none',ms);};
+ V.ruler=(x,z,y0,y1,step=1)=>{const a=V.p(x,y0,z),b=V.p(x,y1+.35,z);V.arrow(a,b,'#cfe9e4',1.4);V.text('z (m)',[b[0]+6,b[1]+4],'#cfe9e4',12);for(let y=Math.ceil(y0/step)*step;y<=y1+1e-9;y+=step){const q=V.p(x,y,z);V.line([q[0]-4,q[1]],[q[0]+4,q[1]],'#cfe9e4');V.text(fr(y,step<1?1:0),[q[0]-8,q[1]+4],'#a8cfc8',11,'right',500);}};
+ return V;}
+/* ---------- path & physics ---------- */
+const DS=.01;
+function Path(dense){const P=[dense[0].slice()];let acc=0,nx=0;for(let i=1;i<dense.length;i++){const a=dense[i-1],b=dense[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);while(nx+DS<=acc+l){nx+=DS;const u=(nx-acc)/l;P.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]);}acc+=l;}
+ const len=(P.length-1)*DS;const at=s=>{const i=Math.min(P.length-1,Math.max(0,s/DS)),k=Math.floor(i),u=i-k,a=P[k],b=P[Math.min(P.length-1,k+1)];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];};
+ const tan=s=>{const i=Math.round(s/DS),a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l];};
+ return{P,len,at,tan,slope:s=>tan(s)[1]};}
+function arcPts(cx,cy,R,a0,a1,n=400){const r=[];for(let i=0;i<=n;i++){const t=a0+(a1-a0)*i/n;r.push([cx+R*Math.cos(t),cy+R*Math.sin(t)]);}return r;}
+function step(S,path,dt){const fm=S.f/S.m,gt=-G*path.slope(S.s);
+ if(Math.abs(S.v)<1e-4&&Math.abs(gt)<=fm+1e-9){S.v=0;if(S.f>0)S.rest=true;return;}
+ const dir=Math.abs(S.v)<1e-4?Math.sign(gt):Math.sign(S.v),a=gt-fm*dir,v1=S.v+a*dt;
+ if(S.f>0&&S.v!==0&&Math.sign(v1)!==Math.sign(S.v)){const ds=S.v*S.v/(2*Math.abs(a))*Math.sign(S.v);S.s+=ds;S.Q+=S.f*Math.abs(ds);S.v=0;S.t+=dt;return;}
+ const ds=(S.v+v1)/2*dt;S.s+=ds;S.Q+=S.f*Math.abs(ds);S.v=v1;S.t+=dt;
+ if(S.E!=null){const y=path.at(Math.max(0,Math.min(path.len,S.s)))[1],k=2*(S.E-S.Q)/S.m-2*G*y;if(k>0&&Math.abs(S.v)>1e-3)S.v=Math.sign(S.v)*Math.sqrt(k);}
+ if(S.s>=path.len){S.s=path.len;S.hitEnd=true;}else if(S.s<=0){S.s=0;S.hitStart=true;}}
+/* ---------- energy tanks (vases communicants) ---------- */
+function Tanks(host,defs,pipe){const n=defs.length,W=26+n*66,H=232,top=30,bot=186,h=bot-top;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Réservoirs d'énergie">`;
+ if(pipe)s+=`<rect x="${20+22}" y="${bot+4}" width="${66}" height="10" rx="5" fill="#ffffff14" stroke="#ffffff33"/><g id="${host.id}fl"></g>`;
+ defs.forEach((d,i)=>{const x=20+i*66;s+=`<rect x="${x}" y="${top}" width="44" height="${h}" rx="9" fill="#ffffff08" stroke="#ffffff40"/>
+ <path id="${host.id}w${i}" fill="${d.c}"/><rect x="${x+5}" y="${top+6}" width="6" height="${h-16}" rx="3" fill="#ffffff18"/>
+ <text x="${x+22}" y="${top-10}" text-anchor="middle" fill="${d.c}" font-family="Archivo" font-weight="800" font-size="15">${d.l}</text>
+ <text id="${host.id}v${i}" x="${x+22}" y="${bot+30}" text-anchor="middle" fill="#ecf6f4" font-family="Inter" font-weight="600" font-size="12"></text>`;});
+ s+=`<line id="${host.id}em" x1="14" x2="${W-6}" stroke="#ffffff" stroke-dasharray="4 4" opacity="0"/>`;
+ host.innerHTML=s+'</svg>';const ws=defs.map((_,i)=>$(host.id+'w'+i)),vs=defs.map((_,i)=>$(host.id+'v'+i)),em=$(host.id+'em'),fl=pipe?$(host.id+'fl'):null;let ph=0,dots=[0,.25,.5,.75];
+ return{set(vals,max,flow,line){ph+=.12;vals.forEach((v,i)=>{const x=20+i*66,r=Math.max(0,Math.min(1,v/max)),y=bot-r*h;let p=`M${x+2} ${bot-8} `;
+  if(r>.002){p=`M${x} ${y}`;for(let k=0;k<=11;k++){const xx=x+k*4,yy=y+2.2*Math.sin(ph+k*.9+i)*Math.min(1,r*8);p+=` L${xx} ${yy}`;}p+=` L${x+44} ${bot-9} Q${x+44} ${bot} ${x+35} ${bot} L${x+9} ${bot} Q${x} ${bot} ${x} ${bot-9} Z`;}else p='';
+  ws[i].setAttribute('d',p);ws[i].setAttribute('opacity',v<0?.25:.92);vs[i].textContent=fr(v,Math.abs(v)<10?2:1)+' J';vs[i].setAttribute('fill',v<-1e-6?'#ff8a73':'#ecf6f4');});
+  if(line!=null){const y=bot-Math.max(0,Math.min(1,line/max))*h;em.setAttribute('y1',y);em.setAttribute('y2',y);em.setAttribute('opacity',.6);}
+  if(fl){const sp=Math.max(-1,Math.min(1,flow||0));dots=dots.map(d=>(d+sp*.03+1)%1);fl.innerHTML=Math.abs(sp)>.02?dots.map(d=>`<circle cx="${44+d*62}" cy="${bot+9}" r="3" fill="#ffffffcc"/>`).join(''):'';}}};}
+/* ---------- visibility-driven loop ---------- */
+const scenes=[];const vis=new Set();
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target)),{rootMargin:'120px'});
+function addScene(host,fn){scenes.push([host,fn]);io.observe(host);}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;for(const[h,f]of scenes)if(vis.has(h))f(dt,now/1000);requestAnimationFrame(loop);}
+
+/* ================= CHAPITRE 1 : la grue ================= */
+{const host=$('v1'),V=View(host,{yaw:-.55,pitch:.28,dist:9,tx:-.2,ty:2}),K=Tanks($('k1'),[{l:'Epp',c:'#3d82ff'}]);
+ const st={m:2,z:1.5,z0:0,score:0,target:null,done:false};
+ const zs=bindSl('c1z',v=>fr(v)+' m',v=>{st.z=v;check();}),ms=bindSl('c1m',v=>fr(v,1)+' kg',v=>{st.m=v;check();}),rs=bindSl('c1r',v=>fr(v,1)+' m',v=>{st.z0=v;check();});
+ let ballQ=[0,0,0,1];const R=()=>.16+.035*st.m;
+ V.pick=(x,y)=>Math.hypot(x-ballQ[0],y-ballQ[1])<Math.max(26,R()*ballQ[3]*1.6);
+ V.onDrag=dy=>{st.z=Math.max(0,Math.min(4,st.z-dy/ballQ[3]));zs.value=st.z;zs.nextElementSibling.textContent=fr(st.z)+' m';check();};
+ const Epp=()=>st.m*G*(st.z-st.z0);
+ function newT(){const zt=Math.round((0.3+Math.random()*3.4)*10)/10;st.target=Math.round(st.m*G*(zt-st.z0)*10)/10;st.done=false;$('t1').innerHTML=`Défi : place la bille pour obtenir <b>E<sub>pp</sub> = ${fr(st.target,1)} J</b> (avec m = ${fr(st.m,1)} kg et z<sub>0</sub> = ${fr(st.z0,1)} m). Quelle hauteur z faut-il ?`;}
+ function check(){if(st.target==null||st.done)return;if(Math.abs(Epp()-st.target)<=Math.max(.25,Math.abs(st.target)*.015)){st.done=true;st.score++;$('t1s').textContent='Défis réussis : '+st.score;V.msg('Bravo ! z = '+fr(st.target/(st.m*G)+st.z0)+' m',2200);}}
+ $('t1n').addEventListener('click',newT);newT();
+ addScene(host,(dt,t)=>{V.begin();V.ground(-4,4,-2,2);V.ruler(1.6,-1.2,Math.min(0,Math.floor(st.z0)),4,.5);
+  V.plane(st.z0,-4,4,-2,2,'rgba(61,130,255,.16)','rgba(120,170,255,.85)','Référence : E pp = 0 (z₀ = '+fr(st.z0,1)+' m)','#a9c6ff');
+  /* crane */V.box(-2,0,0,1.1,.25,1.1,'#5a6f73');V.box(-2,.25,0,.22,4.4,.22,'#f0b429');V.box(-1.05,4.4,0,2.3,.18,.22,'#f0b429');V.box(-2.55,4.15,0,.6,.45,.5,'#8a9da1');
+  const r=R(),hook=V.p(0,4.4,0),bq=V.p(0,st.z+r,0);V.add(bq[2]+.01,()=>V.line(hook,V.p(0,st.z+2*r,0),'#e6f1ef',1.5));
+  V.shadow(0,0,r);V.line(V.p(0,st.z,0),V.p(0,st.z0,0),'#a9c6ff',1.3,[5,4]);
+  ballQ=V.ball(0,st.z+r,0,r,'#ff5a3c');const ep=Epp();
+  /* weight & label */V.add(bq[2]-1,()=>{V.arrow(bq,V.p(0,st.z+r-.7-.12*st.m,0),'#7fb0ff');const lp=V.p(.25,(st.z+st.z0)/2,0);V.text('z − z₀ = '+fr(st.z-st.z0)+' m',[lp[0]+6,lp[1]],'#a9c6ff',13);});
+  V.flush();
+  $('l1').innerHTML=`E<sub>pp</sub> = ${fr(st.m,1)} × 9,8 × (${fr(st.z)} − ${fr(st.z0,1)}) = <b style="color:${ep<0?'#ff8a73':'#7fb0ff'}">${fr(ep,1)} J</b>`;
+  K.set([ep],st.m*G*(4-Math.min(0,st.z0))*1.02||1);});
+}
+
+/* ================= CHAPITRE 2 : trois observateurs ================= */
+{const host=$('v2'),V=View(host,{yaw:-.5,pitch:.25,dist:8.5,tx:.2,ty:1.3});
+ const OB=[['Sol',0,'#2ecc8f'],['Table',.8,'#ffa41b'],['Plafond',2.6,'#3d82ff']];
+ const st={m:1,z:1.2,A:null};let ballQ=[0,0,0,1];
+ const zs=bindSl('c2z',v=>fr(v)+' m',v=>{st.z=v;}),ms=bindSl('c2m',v=>fr(v,1)+' kg',v=>{st.m=v;});
+ V.pick=(x,y)=>Math.hypot(x-ballQ[0],y-ballQ[1])<30;
+ V.onDrag=dy=>{st.z=Math.max(0,Math.min(2.6,st.z-dy/ballQ[3]));zs.value=st.z;zs.nextElementSibling.textContent=fr(st.z)+' m';};
+ $('c2A').addEventListener('click',()=>{st.A=st.z;V.msg('Position A mémorisée : z = '+fr(st.z)+' m',1800);});
+ addScene(host,()=>{V.begin();V.ground(-3,3.5,-2,2);V.ruler(-2.6,-1.4,0,2.6,.5);
+  OB.forEach(([n,z,c])=>V.plane(z,-3,3.5,-2,2,c+'22',c+'cc','Référence '+n.toLowerCase()+' : z₀ = '+fr(z,1)+' m',c));
+  /* table */V.box(-.9,.72,0,1.8,.08,1.2,'#b08454');[[-1.7,-.5],[-.1,-.5],[-1.7,.5],[-.1,.5]].forEach(([x,z])=>V.box(x,0,z,.08,.72,.08,'#8a6a45'));
+  /* little observers (pillars with heads) */OB.forEach(([n,z,c],i)=>{const x=2.4+i*.45,zz=1.3;V.box(x,0,zz,.16,.6,.16,c);V.ball(x,.75,zz,.13,c);});
+  const r=.17;if(st.A!=null){const a=V.p(1.1,st.A+r,0);V.add(a[2],()=>{c2ghost(a,r);});}
+  V.shadow(1.1,0,r);ballQ=V.ball(1.1,st.z+r,0,r,'#ff5a3c');
+  OB.forEach(([n,z,c])=>{V.line(V.p(1.1+.02,st.z,0),V.p(1.1+.02,z,0),c+'aa',1,[3,4]);});
+  V.flush();
+  $('o2').innerHTML=OB.map(([n,z,c])=>{const e=st.m*G*(st.z-z),dA=st.A==null?'—':fr(st.m*G*(st.z-st.A),1)+' J';return`<tr><td><span class="dot" style="background:${c}"></span>${n}</td><td>${fr(z,1)} m</td><td><b>${fr(e,1)} J</b></td><td><b>${dA}</b></td></tr>`;}).join('');
+  $('l2').innerHTML=st.A==null?'Mémorise une position A':`ΔE<sub>pp</sub> = m·g·(z<sub>B</sub> − z<sub>A</sub>) = <b style="color:#ffd166">${fr(st.m*G*(st.z-st.A),1)} J</b> pour tous`;
+  function c2ghost(a,r){const rr=r*a[3];V.c.beginPath();V.c.arc(a[0],a[1],rr,0,7);V.c.strokeStyle='#ffd166';V.c.setLineDash([3,3]);V.c.lineWidth=1.5;V.c.stroke();V.c.setLineDash([]);V.text('A',[a[0]+rr+4,a[1]+4],'#ffd166',13,'left',800);}
+ });
+}
+
+/* ================= CHAPITRES 3 & 4 : la rampe ================= */
+function Ramp(id,o){const host=$('v'+id),V=View(host,{yaw:-.42,pitch:.3,dist:9.5,tx:0,ty:1.1});
+ const K=Tanks($('k'+id),[{l:'Ec',c:'#ff5a3c'},{l:'Epp',c:'#3d82ff'},{l:'Q',c:'#ffa41b'},{l:'Em',c:'#ffffff'}],true);
+ const Rr=2,dense=[...arcPts(-1,Rr,Rr,Math.PI,1.5*Math.PI),...arcPts(1,Rr,Rr,1.5*Math.PI,2*Math.PI)];const path=Path(dense);
+ const st={h:o.h,m:1,f:o.f||0,run:false,slow:false},S={};let trail=[],lastEp=0,heat=0;
+ const sFromH=h=>{const th=Math.acos(1-h/Rr);/* angle from bottom on left arc */return(Math.PI/2-th)*Rr;};
+ function reset(){Object.assign(S,{s:sFromH(st.h),v:0,Q:0,t:0,m:st.m,f:st.f,rest:false,hitEnd:false,hitStart:false,E:st.m*G*st.h});trail=[];st.run=false;$('c'+id+'go').textContent='Lâcher la bille';heat=0;}
+ bindSl('c'+id+'h',v=>fr(v)+' m',v=>{st.h=v;reset();});bindSl('c'+id+'m',v=>fr(v,1)+' kg',v=>{st.m=v;reset();});
+ if(o.fr)bindSl('c'+id+'f',v=>fr(v,1)+' N',v=>{st.f=v;reset();});
+ $('c'+id+'go').addEventListener('click',()=>{if(S.rest)reset();st.run=!st.run;$('c'+id+'go').textContent=st.run?'Pause':'Continuer';});
+ $('c'+id+'re').addEventListener('click',reset);
+ $('c'+id+'sl').addEventListener('click',e=>{st.slow=!st.slow;e.target.style.background=st.slow?'#ffd16633':'';});
+ reset();const E0=()=>st.m*G*st.h;
+ addScene(host,(dt)=>{if(st.run&&!S.rest){const k=st.slow?.25:1,n=Math.ceil(dt*k/.0004);for(let i=0;i<n;i++){step(S,path,dt*k/n);if(S.hitEnd||S.hitStart){S.v=-S.v;S.hitEnd=S.hitStart=false;}}
+   if(S.rest){st.run=false;$('c'+id+'go').textContent='Rejouer';V.msg('Arrêt : toute E m disponible est devenue chaleur',2600);}}
+  const pos=path.at(S.s),tg=path.tan(S.s),nrm=[-tg[1],tg[0]],r=.2,bx=pos[0]+nrm[0]*r,by=pos[1]+nrm[1]*r;
+  const ec=.5*st.m*S.v*S.v,ep=st.m*G*pos[1],em=ec+ep;
+  if(st.run){const l=trail[trail.length-1];const rr=ec+ep>1e-9?ec/(ec+ep):0;if(!l||Math.hypot(l[0]-bx,l[1]-by)>.07)trail.push([bx,by,rr]);if(trail.length>900)trail.shift();}
+  heat=E0()>0?S.Q/E0():0;
+  V.begin();V.ground(-4,4,-2,2);V.ruler(-3.8,-1.2,0,2,.5);
+  const zc=em/(st.m*G);V.plane(zc,-3.6,3.6,-1.6,1.6,'rgba(255,209,102,.13)','rgba(255,209,102,.9)','Plafond d\'énergie : z max = '+fr(zc)+' m','#ffd166');
+  /* track */const w=.36,P=path.P,stp=6;const base=mix('#9fdccf','#ff6a3c',Math.min(1,heat*1.3));
+  for(let i=0;i<P.length-stp;i+=stp){const a=P[i],b=P[i+stp];const q=[V.p(a[0],a[1],-w),V.p(b[0],b[1],-w),V.p(b[0],b[1],w),V.p(a[0],a[1],w)];const ny=Math.abs(b[0]-a[0])/Math.hypot(b[0]-a[0],b[1]-a[1]);
+   V.add((q[0][2]+q[2][2])/2,()=>V.poly(q,base.replace('rgb','rgba').replace(')',`,${.45+.45*ny})`),'rgba(10,40,40,.35)',.5));}
+  for(let i=0;i<P.length;i+=40){const p=P[i];if(p[1]>.1){V.line(V.p(p[0],p[1],-w),V.p(p[0],0,-w),'rgba(200,230,225,.28)',2);V.line(V.p(p[0],p[1],w),V.p(p[0],0,w),'rgba(200,230,225,.28)',2);}}
+  for(const t of trail){const q=V.p(t[0],t[1],0);V.add(q[2]+.3,()=>{V.c.beginPath();V.c.arc(q[0],q[1],Math.max(1.6,.05*q[3]),0,7);V.c.fillStyle=mix('#3d82ff','#ff5a3c',t[2]);V.c.fill();});}
+  V.shadow(bx,0,r,.25);const bq=V.ball(bx,by,0,r,mix('#ff5a3c','#ffa41b',Math.min(1,heat)),heat>.05?`rgba(255,164,27,${Math.min(.35,heat*.4)})`:null);
+  V.add(bq[2]-.5,()=>{V.line(bq,V.p(bx,0,0),'rgba(255,255,255,.25)',1,[3,4]);if(Math.abs(S.v)>.05){const sg=Math.sign(S.v),L=Math.min(2,Math.abs(S.v)*.3);const tip=V.p(bx+tg[0]*L*sg,by+tg[1]*L*sg,0);V.arrow(bq,tip,'#ffd166');V.text('v = '+fr(Math.abs(S.v))+' m/s',[tip[0]+6,tip[1]-6],'#ffd166',12);}});
+  V.flush();
+  const flow=dt>0?-(ep-lastEp)/(E0()||1)/dt*.25:0;lastEp=ep;
+  K.set([ec,ep,S.Q,em],E0()*1.02||1,flow,null);
+  $('l'+id).innerHTML=o.fr?`E<sub>c</sub> + E<sub>pp</sub> + Q = ${fr(ec,1)} + ${fr(ep,1)} + ${fr(S.Q,1)} = <b style="color:#ffd166">${fr(ec+ep+S.Q,1)} J</b>`
+   :`E<sub>m</sub> = ${fr(ec,1)} + ${fr(ep,1)} = <b style="color:#ffd166">${fr(em,1)} J</b>`;
+ });}
+Ramp(3,{h:1.5});Ramp(4,{h:1.8,f:.8,fr:true});
+
+/* ================= CHAPITRE 5 : sonne la cloche ================= */
+{const host=$('v5'),V=View(host,{yaw:-.55,pitch:.22,dist:10,tx:0,ty:2.4}),K=Tanks($('k5'),[{l:'Ec',c:'#ff5a3c'},{l:'Epp',c:'#3d82ff'},{l:'Q',c:'#ffa41b'}],true);
+ const st={H:3.2,v:6,m:1,f:0,run:false,score:0,ring:0,actx:null};let path,S={},lastEp=0;
+ function build(){path=Path([[0,0],[0,st.H]]);Object.assign(S,{s:0,v:0,Q:0,t:0,m:st.m,f:st.f,rest:false,hitEnd:false,hitStart:false,up:false});
+  $('t5').innerHTML=`La cloche est à <b>H = ${fr(st.H)} m</b> au-dessus du palet. Sans frottement, quelle vitesse <b>minimale</b> faut-il donner au palet pour la faire sonner ?`;
+  $('c5ans').innerHTML=`Conservation de E<sub>m</sub> entre le bas (z = 0) et la cloche (z = H), avec v = 0 au minimum :<br>½·m·v<sup>2</sup> = m·g·H ⇒ v = √(2·g·H) = √(2 × 9,8 × ${fr(st.H)}) ≈ <b>${fr(Math.sqrt(2*G*st.H))} m/s</b>.<br>La masse ne compte pas. Avec frottement f, il faut plus : ½·m·v<sup>2</sup> = m·g·H + f·H.`;}
+ const vs=bindSl('c5v',v=>fr(v)+' m/s',v=>{st.v=v;}),ms=bindSl('c5m',v=>fr(v,1)+' kg',v=>{st.m=v;build();}),fs=bindSl('c5f',v=>fr(v,1)+' N',v=>{st.f=v;build();});
+ function ding(){try{st.actx=st.actx||new (window.AudioContext||window.webkitAudioContext)();const a=st.actx,o2=a.createOscillator(),g=a.createGain();o2.type='triangle';o2.frequency.value=880;g.gain.setValueAtTime(.25,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+1.4);o2.connect(g).connect(a.destination);o2.start();o2.stop(a.currentTime+1.4);}catch(e){}}
+ function hit(){try{st.actx=st.actx||new (window.AudioContext||window.webkitAudioContext)();st.actx.resume&&st.actx.resume();}catch(e){}Object.assign(S,{s:0,v:st.v,Q:0,t:0,m:st.m,f:st.f,rest:false,hitEnd:false,hitStart:false,up:true,E:.5*st.m*st.v*st.v});st.run=true;}
+ $('c5go').addEventListener('click',hit);
+ const num=()=>parseFloat(String($('c5in').value).replace(',','.'));
+ $('c5chk').addEventListener('click',()=>{const v=num(),vm=Math.sqrt(2*G*st.H+(st.f>0?2*st.f*st.H/st.m:0));if(!(v>=0)){$('c5fb').textContent='Entre une vitesse en m/s.';return;}const e=(v-vm)/vm;
+  $('c5fb').innerHTML=Math.abs(e)<.03?'<span class="ok">✔ Calcul juste ! Frappe pour l\'entendre.</span>':e<0?'✘ Trop faible : le palet n\'atteindra pas la cloche.':'✘ La cloche sonnera, mais ce n\'est pas la vitesse minimale.';});
+ $('c5use').addEventListener('click',()=>{const v=num();if(!(v>=0))return;st.v=Math.min(12,v);vs.value=st.v;vs.nextElementSibling.textContent=fr(st.v)+' m/s';hit();});
+ $('c5new').addEventListener('click',()=>{st.H=Math.round((1.5+Math.random()*3.3)*100)/100;build();$('c5in').value='';$('c5fb').textContent='';});
+ build();
+ addScene(host,(dt,t)=>{if(st.run){const n=Math.ceil(dt/.002);for(let i=0;i<n;i++){step(S,path,dt/n);if(S.hitEnd){const vt=Math.abs(S.v);st.ring=1;ding();V.msg(vt<.6?'DING ! Coup parfait (v = '+fr(vt)+' m/s)':'DING ! (v en haut = '+fr(vt)+' m/s)',2200);if(vt<.6){st.score++;$('c5sc').textContent=st.score;}S.v=-0.001;S.hitEnd=false;S.up=false;S.E=S.Q+st.m*G*path.len;S.s=path.len-.001;}
+    if(S.hitStart){st.run=false;S.hitStart=false;S.v=0;}if(S.rest){st.run=false;V.msg('Le palet s\'arrête : frottement',1800);}}
+   if(st.run&&S.v<=0&&S.up&&S.s<path.len-.01){S.up=false;V.msg('Raté ! sommet à z = '+fr(S.s)+' m',1800);}}
+  st.ring=Math.max(0,st.ring-dt*.8);
+  const z=S.s,ec=.5*st.m*S.v*S.v,ep=st.m*G*z;
+  V.begin();V.ground(-3,3,-2,2);V.ruler(-1.2,-.6,0,Math.ceil(st.H),.5);
+  V.plane(0,-3,3,-2,2,'rgba(61,130,255,.12)','rgba(120,170,255,.7)','Référence : z₀ = 0','#a9c6ff');
+  const zc=(ec+ep)/(st.m*G);if(zc>.02)V.plane(zc,-1.8,1.8,-1.2,1.2,'rgba(255,209,102,.12)','rgba(255,209,102,.85)','Plafond : '+fr(zc)+' m','#ffd166');
+  /* tower */V.box(0,0,-.32,1.2,.25,1.2,'#5a6f73');V.box(0,.25,-.32,.16,st.H+.2,.16,'#e9eef0');
+  for(let y=.5;y<st.H;y+=.5){V.box(0,y,-.24,.26,.03,.02,'#ff5a3c');}
+  V.box(0,st.H+.45,-.32,.9,.12,.3,'#c7a64a');
+  /* bell */const bp=V.p(0,st.H+.12,-.32),sw=Math.sin(t*28)*st.ring*.35;
+  V.add(bp[2]-.2,()=>{const k=bp[3],c=V.c;c.save();c.translate(bp[0],bp[1]-.35*k);c.rotate(sw);c.beginPath();c.moveTo(-.3*k,.32*k);c.quadraticCurveTo(-.3*k,-.05*k,0,-.18*k);c.quadraticCurveTo(.3*k,-.05*k,.3*k,.32*k);c.closePath();
+   const g=c.createLinearGradient(-.3*k,0,.3*k,0);g.addColorStop(0,'#a87c12');g.addColorStop(.45,'#ffe08a');g.addColorStop(1,'#8a6410');c.fillStyle=g;c.fill();c.beginPath();c.arc(0,.33*k,.06*k,0,7);c.fillStyle='#6b4e0c';c.fill();c.restore();
+   if(st.ring>.05){c.strokeStyle=`rgba(255,209,102,${st.ring})`;c.lineWidth=2;for(let i=1;i<=3;i++){c.beginPath();c.arc(bp[0],bp[1]-.3*k,(.4+i*.18)*k*(1.2-st.ring*.3),-.6,.6);c.stroke();c.beginPath();c.arc(bp[0],bp[1]-.3*k,(.4+i*.18)*k*(1.2-st.ring*.3),Math.PI-.6,Math.PI+.6);c.stroke();}}});
+  /* puck */V.box(0,z+.25,-.05,.42,.22,.3,'#ff5a3c');
+  if(Math.abs(S.v)>.05){const a=V.p(.35,z+.36,-.05),b=V.p(.35,z+.36+Math.sign(S.v)*Math.min(2.2,Math.abs(S.v)*.25),-.05);V.add(a[2]-1,()=>{V.arrow(a,b,'#ffd166');V.text('v = '+fr(Math.abs(S.v))+' m/s',[b[0]+6,b[1]],'#ffd166',12);});}
+  V.flush();
+  const flow=dt>0?-(ep-lastEp)/(st.m*G*st.H||1)/dt*.25:0;lastEp=ep;
+  K.set([ec,ep,S.Q],Math.max(.5*st.m*st.v*st.v,st.m*G*st.H)*1.02,flow,null);
+  $('l5').innerHTML=`E<sub>c</sub> = ½·m·v² = ${fr(ec,1)} J · E<sub>pp</sub> = m·g·z = ${fr(ep,1)} J`;
+ });
+}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
